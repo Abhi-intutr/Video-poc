@@ -24,8 +24,10 @@ public class ElevenLabsTtsService {
     private final ElevenLabsProperties props;
     private final ObjectMapper mapper;
     private final RestClient rest;
+    private final UsageMeter meter;
 
-    public ElevenLabsTtsService(ElevenLabsProperties props, ObjectMapper mapper) {
+    public ElevenLabsTtsService(ElevenLabsProperties props, ObjectMapper mapper, UsageMeter meter) {
+        this.meter = meter;
         this.props = props;
         this.mapper = mapper;
         var factory = new JdkClientHttpRequestFactory(
@@ -102,7 +104,7 @@ public class ElevenLabsTtsService {
         body.put("model_id", props.model());
 
         try {
-            return rest.post()
+            T reply = rest.post()
                     .uri(uriBuilder -> uriBuilder.path(path)
                             .queryParam("output_format", props.outputFormat())
                             .build(props.voiceId()))
@@ -112,6 +114,8 @@ public class ElevenLabsTtsService {
                     .body(body)
                     .retrieve()
                     .body(type);
+            meter.voice(text.length());
+            return reply;
         } catch (RestClientResponseException e) {
             throw new ElevenLabsException(providerError(e), false, e);
         } catch (ResourceAccessException e) {

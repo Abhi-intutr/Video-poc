@@ -1,4 +1,4 @@
-import type { CreateJobInput, Fact, Job } from './types'
+import type { CreateVideoInput, Video } from './types'
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -20,24 +20,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
-  listJobs: () => request<Job[]>('GET', '/jobs'),
-  getJob: (id: string) => request<Job>('GET', `/jobs/${id}`),
-  createJob: (input: CreateJobInput) => request<Job>('POST', '/jobs', input),
-  buildFacts: (id: string, sourceDocuments: string) =>
-    request<Job>('POST', `/jobs/${id}/facts/build`, { source_documents: sourceDocuments }),
-  loadSampleFacts: (id: string) => request<Job>('POST', `/jobs/${id}/facts/sample`),
-  saveFacts: (id: string, facts: Fact[]) => request<Job>('PUT', `/jobs/${id}/facts`, facts),
-  writeScript: (id: string, useCheckFeedback: boolean) =>
-    request<Job>('POST', `/jobs/${id}/script`, { use_check_feedback: useCheckFeedback }),
-  checkScript: (id: string) => request<Job>('POST', `/jobs/${id}/check`),
-  approveScript: (id: string) => request<Job>('POST', `/jobs/${id}/script/approve`),
-  prepareProduction: (id: string) => request<Job>('POST', `/jobs/${id}/production/prepare`),
-  generateHindi: (id: string) => request<Job>('POST', `/jobs/${id}/production/hindi`),
-  generateImages: (id: string) => request<Job>('POST', `/jobs/${id}/production/images`),
-  generateOmniVideo: (id: string) => request<Job>('POST', `/jobs/${id}/production/omni-video`),
-  generateOmniVoice: (id: string) => request<Job>('POST', `/jobs/${id}/production/omni-voice`),
-  generateVoice: (id: string, language: 'english' | 'hindi') =>
-    request<Job>('POST', `/jobs/${id}/production/voice`, { language }),
-  publishProduction: (id: string) => request<Job>('POST', `/jobs/${id}/production/publish`),
-  getProductionPackage: (id: string) => request<Job>('GET', `/jobs/${id}/production/package`),
+  listVideos: () => request<Video[]>('GET', '/videos'),
+  createVideo: (input: CreateVideoInput) => request<Video>('POST', '/videos', input),
+  retryVideo: (id: string) => request<Video>('POST', `/videos/${id}/retry`),
+  fileUrl: (video: Video) => `/api/videos/${video.id}/file?v=${encodeURIComponent(video.video_generated_at ?? '')}`,
 }

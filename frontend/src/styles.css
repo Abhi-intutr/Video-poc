@@ -127,3 +127,16 @@ table.p2 { font-size: .88rem; } .rowbad { background: #fff6f6; }
 .animation-preview img { width: 100%; border-radius: 5px; }
 .animation-preview p { line-height: 1.5; }
 @media (max-width: 620px) { .animation-preview { grid-template-columns: 1fr; } }
+
+.status-DONE { background: #d8f3e3; color: #14663a; }
+.status-FAILED { background: #fde0e0; color: #8a1c1c; }
+.status-RUNNING { background: #dbe4ff; color: #2b3a8c; }
+.video-list { list-style: none; padding: 0; margin: 0; }
+.video-list button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: .7rem .5rem; }
+.video-list button.selected { background: #eef2ff; }
+.video-list .pill { flex-shrink: 0; }
+.table-scroll { overflow-x: auto; }
+.audit { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.audit td.num, .audit th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.audit td.what { min-width: 16rem; overflow-wrap: anywhere; font-size: .9rem; }
+.audit tfoot td { font-weight: 600; }

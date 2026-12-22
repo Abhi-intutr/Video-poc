@@ -152,6 +152,11 @@ public class JobService {
 
     /** Human approval unlocks the production workspace. Needs all code checks and Prompt 2 to have passed. */
     public Job approveScript(String id) {
+        return approveScript(id, "by a person");
+    }
+
+    /** @param how completes "Script approved ..." in the job's log. */
+    public Job approveScript(String id, String how) {
         Job job = get(id);
         synchronized (job) {
             if (job.script == null || job.checkReport == null || !job.checkReport.passed()) {
@@ -160,7 +165,7 @@ public class JobService {
             }
             job.approvedAt = Instant.now();
             production.prepare(job);
-            job.log("Script approved by a person. Production workspace is ready.");
+            job.log("Script approved " + how + ". Production workspace is ready.");
             return store.save(job);
         }
     }

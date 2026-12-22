@@ -1,6 +1,6 @@
 # POSH Act video pipeline: proof of concept
 
-Covers the full PoC flow: **build fact sheet → write script (Prompt 1) → check script (code checks, then Prompt 2) → a person approves → produce → publish**.
+Covers the full PoC flow: **upload fact sheet → write script (Prompt 1) → check script (code checks, then Prompt 2) → illustrations → voice → video**, started with one button.
 
 - `backend/`: Spring Boot 3.5, Java 21, Maven. The Gemini key stays here.
 - `frontend/`: React + TypeScript + Vite, managed with pnpm. Proxies `/api` to the backend.
@@ -23,17 +23,22 @@ Jobs are saved as JSON in `backend/data/jobs/`, so a restart loses nothing.
 
 ## The flow in the UI
 
-1. **Inputs**: learning objective, description, role (default `employee`). "Fill in the POSH Act sample" prefills them.
-2. **Fact sheet**: Gemini drafts up to 40 facts with sources (Google Search, or only the text you paste). You can also upload a JSON fact sheet directly; this skips generation, has no 40-fact cap, loads the rows into the review table, and lets you edit/approve/reject them before saving. Every fact must have `fact`; `id`, `source` and `status` are optional. "Load Appendix B sample facts" loads the doc's seven facts instead of searching.
-3. **Script**: Prompt 1 sees only approved facts. If the code checks fail, the script goes back to Prompt 1 with the specific errors, at most twice. If the facts are not enough, you get `insufficient_facts` and a list of questions, and no script.
-4. **Check**: code checks first. Prompt 2 runs only if they pass, as a separate call. The pass decision is made in code from the line results, not from the model's own verdict. "Approve script" unlocks only when everything has passed.
-5. **Production**: approval creates an English narration track, a placeholder storyboard, and timed scenes for the animation preview. Click **Generate real illustrations with Gemini** to render one image per scene using the existing Gemini key. Generate Hindi with Gemini, generate English and Hindi MP3 tracks with the configured ElevenLabs voice, or use the Gemini Omni card to create a separate short English ElevenLabs track and a synchronized 15-second MP4 before publishing and downloading the local production package.
+One learning object makes one 15-second video.
 
-Changing any fact discards the current script, as the design requires.
+1. Enter the learning objective, description and role (default `employee`), and upload a JSON fact sheet.
+2. Click **Generate video**. This approves every uploaded fact except those marked `rejected`, and starts the work in the background. Videos are made one at a time; later ones wait their turn.
+3. **Audit** shows each step (Facts, Script, Check, Illustrations, Voice, Video) with its status, time, usage, estimated cost and any error, plus the approved script and the activity log.
+4. Play or download the finished MP4 on the same page.
+
+No person approves the script here. It is approved automatically only if it passes every code check and Prompt 2. A script that fails the check is rewritten up to `pipeline.max-script-retries` times, then the run stops before any image, voice or video is paid for.
+
+**Retry** continues a failed run from the step that failed and keeps finished steps. A script the check rejected is written again from the feedback. A backend restart marks unfinished runs as failed so they can be retried.
+
+The five-step version with human approval is on the `dev` branch.
 
 ### Upload JSON format
 
-Upload either a JSON array or an object with a `facts` array. Missing `status` values become `draft`.
+Upload either a JSON array or an object with a `facts` array. Only `fact` is required. Every fact is used unless its `status` is `rejected`.
 
 ```json
 [
@@ -74,12 +79,15 @@ Not covered by code: whether "up to", "can" and "may" survive. Prompt 2 judges t
 | `GEMINI_THINKING_LEVEL` | model default | `low`, `medium` or `high` |
 | `pipeline.language-style` | plain, friendly English for employees in India | fills `{{language_style}}` in Prompt 1 |
 | `pipeline.max-script-retries` | 2 | |
+| `pricing.*` | published USD prices | used only for the estimated costs in the audit list; check them when a model changes |
 
 Prompts are plain files in `backend/src/main/resources/prompts/`. Prompt 1 and Prompt 2 are Appendix A word for word. The fact-sheet prompt (`facts-*.txt`) is new, because the doc lists it as still to design.
 
 ## API
 
-`POST /api/jobs` · `GET /api/jobs` · `GET /api/jobs/{id}` · `POST /api/jobs/{id}/facts/build` · `POST /api/jobs/{id}/facts/sample` · `PUT /api/jobs/{id}/facts` · `POST /api/jobs/{id}/script` · `POST /api/jobs/{id}/check` · `POST /api/jobs/{id}/script/approve` · `POST /api/jobs/{id}/production/prepare` · `POST /api/jobs/{id}/production/hindi` · `POST /api/jobs/{id}/production/images` · `POST /api/jobs/{id}/production/omni-voice` · `POST /api/jobs/{id}/production/omni-video` · `POST /api/jobs/{id}/production/voice` · `POST /api/jobs/{id}/production/publish` · `GET /api/jobs/{id}/production/package`
+The page uses `POST /api/videos` · `GET /api/videos` · `GET /api/videos/{id}` · `POST /api/videos/{id}/retry` · `GET /api/videos/{id}/file`.
+
+The step-by-step endpoints still work: `POST /api/jobs` · `GET /api/jobs` · `GET /api/jobs/{id}` · `POST /api/jobs/{id}/facts/build` · `POST /api/jobs/{id}/facts/sample` · `PUT /api/jobs/{id}/facts` · `POST /api/jobs/{id}/script` · `POST /api/jobs/{id}/check` · `POST /api/jobs/{id}/script/approve` · `POST /api/jobs/{id}/production/prepare` · `POST /api/jobs/{id}/production/hindi` · `POST /api/jobs/{id}/production/images` · `POST /api/jobs/{id}/production/omni-voice` · `POST /api/jobs/{id}/production/omni-video` · `POST /api/jobs/{id}/production/voice` · `POST /api/jobs/{id}/production/publish` · `GET /api/jobs/{id}/production/package`
 
 ## Tests
 
@@ -90,6 +98,6 @@ Prompts are plain files in `backend/src/main/resources/prompts/`. Prompt 1 and P
 - Fact sources come from the model. A URL or section number may be wrong, so open each source before approving. The page lists the URLs the search actually returned.
 - Fact building uses Google Search with free-form JSON parsing, because JSON mode is not combined with search here.
 - Single user, no login, jobs in local files rather than Postgres.
-- Steps run synchronously, so a Gemini call can take up to a minute.
+- The step-by-step endpoints run synchronously, so a Gemini call can take up to a minute.
 - ElevenLabs generates MP3 audio using the configured voice ID. The Omni voice action creates a separate English narration of about 28–31 words, measures the MP3 and shortens the text until it fits under 14.8 seconds, then Gemini Omni animates the scene illustrations (up to 6, its limit), each in a time slot under the sentence it best matches (its API accepts no audio input), and a bundled ffmpeg replaces the clip's sound with the ElevenLabs track. The bundled binary is for Apple Silicon Macs; add the matching `jave-nativebin-*` dependency for another platform. The MP4 is fixed at 15 seconds. The Omni API supports 3–15 second video outputs, so it is not the 30–60 second final renderer. The regular animation remains a browser preview.
 - Number checks are English only.

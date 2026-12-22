@@ -31,9 +31,11 @@ public class GeminiOmniVideoService {
     private final ObjectMapper mapper;
     private final VoiceMuxer muxer;
     private final RestClient rest;
+    private final UsageMeter meter;
 
     public GeminiOmniVideoService(GeminiProperties geminiProps, GeminiOmniProperties props, ObjectMapper mapper,
-                                  VoiceMuxer muxer) {
+                                  VoiceMuxer muxer, UsageMeter meter) {
+        this.meter = meter;
         this.geminiProps = geminiProps;
         this.props = props;
         this.mapper = mapper;
@@ -88,6 +90,7 @@ public class GeminiOmniVideoService {
                     if ("video".equals(part.path("type").asText()) || part.path("mime_type").asText("").startsWith("video/")) {
                         String data = part.path("data").asText("");
                         if (!data.isBlank()) {
+                            meter.video(interaction, 15);
                             return new GeneratedVideo(muxer.replaceAudio(data, job.production.omniAudioBase64),
                                     "video/mp4", props.model());
                         }
