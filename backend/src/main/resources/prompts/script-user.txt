@@ -1,0 +1,40 @@
+<topic_description>
+{{topic_description}}
+</topic_description>
+
+<learning_objective>
+{{learning_objective}}
+</learning_objective>
+
+<audience>
+{{audience}}
+</audience>
+
+<fact_sheet>
+{{fact_sheet_json}}
+</fact_sheet>
+
+Write the script. Return this JSON:
+
+{
+  "status": "ok" or "insufficient_facts",
+  "title": "string",
+  "scenes": [
+    {
+      "scene": 1,
+      "lines": [
+        { "text": "one sentence", "type": "fact" or "example" or "link", "fact_ids": ["F1"] }
+      ],
+      "on_screen_text": { "text": "string", "fact_ids": ["F1"] },
+      "image_prompt": "string",
+      "camera": "string",
+      "motion": "code" or "ai_clip"
+    }
+  ],
+  "word_count": 0,
+  "facts_used": ["F1"],
+  "facts_not_used": ["F2"],
+  "missing_facts": ["specific question"],
+  "conflicts": ["description, with fact IDs"],
+  "notes_for_reviewer": ["string"]
+}

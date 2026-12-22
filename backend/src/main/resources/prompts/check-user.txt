@@ -1,0 +1,24 @@
+<learning_objective>
+{{learning_objective}}
+</learning_objective>
+
+<fact_sheet>
+{{fact_sheet_json}}
+</fact_sheet>
+
+<script>
+{{script_json}}
+</script>
+
+Return this JSON:
+
+{
+  "verdict": "pass" or "fail",
+  "lines": [
+    { "scene": 1, "location": "narration" or "on_screen_text", "text": "string", "result": "supported" or "overstated" or "unsupported" or "mislabelled" or "ok_link" or "ok_example", "reason": "string", "suggested_fix": "string or null" }
+  ],
+  "objective_taught": true or false,
+  "fairness_issues": [
+    { "scene": 1, "location": "narration" or "on_screen_text" or "image_prompt", "issue": "string", "suggested_fix": "string" }
+  ]
+}

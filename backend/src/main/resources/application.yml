@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: posh-video-poc
+  config:
+    # Put GEMINI_API_KEY=... in backend/.env (see .env.example). Optional file.
+    import: optional:file:./.env[.properties]
+  jackson:
+    # The design doc's data contracts are snake_case (fact_ids, on_screen_text, ...)
+    property-naming-strategy: SNAKE_CASE
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  base-url: https://generativelanguage.googleapis.com/v1beta
+  # Keep model names in configuration: prices and versions change often.
+  fact-model: ${GEMINI_FACT_MODEL:gemini-3.8-flash}
+  script-model: ${GEMINI_SCRIPT_MODEL:gemini-3.8-flash}
+  # The design says Prompt 2 should ideally run on a different model than Prompt 1.
+  check-model: ${GEMINI_CHECK_MODEL:gemini-3.8-flash}
+  image-model: ${GEMINI_IMAGE_MODEL:gemini-2.5-flash-image}
+  # Gemini 3.8 Flash rejects/deprecates temperature, top_p and top_k, so they are unset by default.
+  # Set a number here only for a model that still supports it.
+  temperature:
+  # low | medium | high. Empty = model default (medium).
+  thinking-level: ${GEMINI_THINKING_LEVEL:}
+  max-attempts: 4
+  initial-backoff-ms: 1500
+  read-timeout-seconds: 240
+  omni:
+    model: ${GEMINI_OMNI_MODEL:gemini-omni-1.2-flash}
+    duration: 15s
+    resolution: ${GEMINI_OMNI_RESOLUTION:720p}
+    aspect-ratio: ${GEMINI_OMNI_ASPECT_RATIO:16:9}
+    read-timeout-seconds: 240
+
+pipeline:
+  data-dir: ./data
+  # Fills {{language_style}} in Prompt 1
+  language-style: Plain, friendly English that an employee in India can follow on first hearing
+  # Script is returned to Prompt 1 with the specific errors at most this many times, then a person looks at it
+  max-script-retries: 2
+
+elevenlabs:
+  api-key: ${ELEVENLABS_API_KEY:}
+  base-url: https://api.elevenlabs.io
+  voice-id: ${ELEVENLABS_VOICE_ID:NdzRZquLhyfJ1CZQej4F}
+  model: ${ELEVENLABS_TTS_MODEL:eleven_v4}
+  output-format: ${ELEVENLABS_OUTPUT_FORMAT:mp3_44100_128}
+  read-timeout-seconds: 120

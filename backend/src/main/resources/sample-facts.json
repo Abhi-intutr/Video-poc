@@ -1,0 +1,16 @@
+[
+  { "id": "F1", "fact": "\"Employee\" covers regular, temporary and daily-wage staff, contract workers, trainees and apprentices.",
+    "source": { "title": "POSH Act, 2013", "section": "2(f)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" },
+  { "id": "F2", "fact": "The employer sets up the Internal Committee by a written order.",
+    "source": { "title": "POSH Act, 2013", "section": "4(1)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" },
+  { "id": "F3", "fact": "Where there is no Internal Committee because there are fewer than ten workers, the Local Committee receives complaints.",
+    "source": { "title": "POSH Act, 2013", "section": "6(1)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" },
+  { "id": "F4", "fact": "A woman of any age is protected, whether or not she is employed.",
+    "source": { "title": "POSH Act, 2013", "section": "2(a)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" },
+  { "id": "F5", "fact": "Failing to set up a required Internal Committee can bring a fine of up to ₹50,000.",
+    "source": { "title": "POSH Act, 2013", "section": "26(1)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" },
+  { "id": "F6", "fact": "Complaints against the employer personally go to the Local Committee.",
+    "source": { "title": "POSH Act, 2013", "section": "6(1)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" },
+  { "id": "F7", "fact": "A repeat conviction can double the punishment and lead to loss of the business licence.",
+    "source": { "title": "POSH Act, 2013", "section": "26(2)", "url": "https://ncte.gov.in/Website/PDF/A2013-14.pdf" }, "status": "draft" }
+]

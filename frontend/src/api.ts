@@ -1,0 +1,43 @@
+import type { CreateJobInput, Fact, Job } from './types'
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`
+    try {
+      const problem = await res.json()
+      detail = problem.detail || problem.title || detail
+    } catch {
+      /* not JSON, keep the status text */
+    }
+    throw new Error(detail)
+  }
+  return (await res.json()) as T
+}
+
+export const api = {
+  listJobs: () => request<Job[]>('GET', '/jobs'),
+  getJob: (id: string) => request<Job>('GET', `/jobs/${id}`),
+  createJob: (input: CreateJobInput) => request<Job>('POST', '/jobs', input),
+  buildFacts: (id: string, sourceDocuments: string) =>
+    request<Job>('POST', `/jobs/${id}/facts/build`, { source_documents: sourceDocuments }),
+  loadSampleFacts: (id: string) => request<Job>('POST', `/jobs/${id}/facts/sample`),
+  saveFacts: (id: string, facts: Fact[]) => request<Job>('PUT', `/jobs/${id}/facts`, facts),
+  writeScript: (id: string, useCheckFeedback: boolean) =>
+    request<Job>('POST', `/jobs/${id}/script`, { use_check_feedback: useCheckFeedback }),
+  checkScript: (id: string) => request<Job>('POST', `/jobs/${id}/check`),
+  approveScript: (id: string) => request<Job>('POST', `/jobs/${id}/script/approve`),
+  prepareProduction: (id: string) => request<Job>('POST', `/jobs/${id}/production/prepare`),
+  generateHindi: (id: string) => request<Job>('POST', `/jobs/${id}/production/hindi`),
+  generateImages: (id: string) => request<Job>('POST', `/jobs/${id}/production/images`),
+  generateOmniVideo: (id: string) => request<Job>('POST', `/jobs/${id}/production/omni-video`),
+  generateOmniVoice: (id: string) => request<Job>('POST', `/jobs/${id}/production/omni-voice`),
+  generateVoice: (id: string, language: 'english' | 'hindi') =>
+    request<Job>('POST', `/jobs/${id}/production/voice`, { language }),
+  publishProduction: (id: string) => request<Job>('POST', `/jobs/${id}/production/publish`),
+  getProductionPackage: (id: string) => request<Job>('GET', `/jobs/${id}/production/package`),
+}

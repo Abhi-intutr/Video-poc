@@ -1,0 +1,27 @@
+<topic_description>
+{{topic_description}}
+</topic_description>
+
+<learning_objective>
+{{learning_objective}}
+</learning_objective>
+
+<audience>
+{{audience}}
+</audience>
+{{documents_block}}
+Build the fact sheet. Return this JSON:
+
+{
+  "facts": [
+    {
+      "id": "F1",
+      "fact": "one complete statement, with its conditions",
+      "source": { "title": "string", "section": "string or null", "url": "string or null" },
+      "status": "draft"
+    }
+  ],
+  "conflicts": ["description, with fact IDs"],
+  "gaps": ["specific question that a researcher could answer"],
+  "notes_for_reviewer": ["string"]
+}
