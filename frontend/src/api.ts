@@ -34,6 +34,7 @@ export const api = {
   prepareProduction: (id: string) => request<Job>('POST', `/jobs/${id}/production/prepare`),
   generateHindi: (id: string) => request<Job>('POST', `/jobs/${id}/production/hindi`),
   generateImages: (id: string) => request<Job>('POST', `/jobs/${id}/production/images`),
+  generateIllustratedVideo: (id: string) => request<Job>('POST', `/jobs/${id}/production/illustrated-video`),
   generateOmniVideo: (id: string) => request<Job>('POST', `/jobs/${id}/production/omni-video`),
   generateOmniVoice: (id: string) => request<Job>('POST', `/jobs/${id}/production/omni-voice`),
   generateVoice: (id: string, language: 'english' | 'hindi') =>

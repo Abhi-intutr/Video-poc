@@ -99,6 +99,9 @@ export interface Production {
   english_voice_speaker: string | null
   english_voice_model: string | null
   english_audio_generated_at: string | null
+  illustrated_video_base64: string | null
+  illustrated_video_mime_type: string | null
+  illustrated_video_generated_at: string | null
   scenes: ProductionScene[] | null
   total_duration_seconds: number
   hindi_narration: string | null

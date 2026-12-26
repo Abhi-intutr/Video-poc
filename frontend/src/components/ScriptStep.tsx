@@ -18,7 +18,7 @@ export default function ScriptStep({ job, busy, onWrite, onGoCheck, onGoFacts }:
       <section className="card">
         <h2>Write the script</h2>
         <p className="muted">
-          Prompt 1 writes 75 to 120 words for a 30 to 60 second video over 4 to 12 scenes, using only the {approved} approved fact
+          Prompt 1 writes 75 to 140 words for a 30 to 60 second video over 4 to 12 scenes, using only the {approved} approved fact
           {approved === 1 ? '' : 's'}. If the code checks find problems, the script goes back to the model with the
           specific errors, at most twice.
         </p>

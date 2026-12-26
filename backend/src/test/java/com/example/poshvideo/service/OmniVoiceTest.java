@@ -29,7 +29,8 @@ class OmniVoiceTest {
     private final GeminiClient gemini = mock(GeminiClient.class);
     private final ElevenLabsTtsService tts = mock(ElevenLabsTtsService.class);
     private final ProductionService service = new ProductionService(gemini, mock(GeminiProperties.class),
-            mock(GeminiImageService.class), tts, mock(GeminiOmniVideoService.class), new ObjectMapper());
+            mock(GeminiImageService.class), tts, mock(GeminiOmniVideoService.class),
+            mock(IllustratedVideoRenderer.class), new ObjectMapper());
     private final Job job = mock(Job.class);
 
     @BeforeEach

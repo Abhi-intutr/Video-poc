@@ -104,6 +104,11 @@ public class JobController {
         return jobs.generateImages(id);
     }
 
+    @PostMapping("/{id}/production/illustrated-video")
+    public Job generateIllustratedVideo(@PathVariable String id) {
+        return jobs.generateIllustratedVideo(id);
+    }
+
     @PostMapping("/{id}/production/omni-video")
     public Job generateOmniVideo(@PathVariable String id) {
         return jobs.generateOmniVideo(id);

@@ -29,6 +29,8 @@ Jobs are saved as JSON in `backend/data/jobs/`, so a restart loses nothing.
 4. **Check**: code checks first. Prompt 2 runs only if they pass, as a separate call. The pass decision is made in code from the line results, not from the model's own verdict. "Approve script" unlocks only when everything has passed.
 5. **Production**: approval creates an English narration track, a placeholder storyboard, and timed scenes for the animation preview. Click **Generate real illustrations with Gemini** to render one image per scene using the existing Gemini key. Generate Hindi with Gemini, generate English and Hindi MP3 tracks with the configured ElevenLabs voice, or use the Gemini Omni card to create a separate short English ElevenLabs track and a synchronized 15-second MP4 before publishing and downloading the local production package.
 
+**Make 60-second video** builds an MP4 from the scene illustrations and the full English voice, using the ffmpeg bundled with JAVE. No AI video model is called. Missing illustrations or voice are generated first. The video is as long as the voice.
+
 Changing any fact discards the current script, as the design requires.
 
 ### Upload JSON format
@@ -52,7 +54,7 @@ Upload either a JSON array or an object with a `facts` array. Missing `status` v
 
 ## Code checks (`ScriptChecker`)
 
-JSON structure and fields; cited fact IDs exist and are approved; fact and example lines cite a fact; every number in a fact line or on-screen text appears in a cited fact (digits or words, including lakh and crore); no "always / never / all / guaranteed / the only" beyond the facts; narration 75 to 120 words counted by code for a roughly 30 to 60 second video; 4 to 12 scenes, usually 4–6 for 30 seconds and 8–12 for 60 seconds; one illustration per scene; at most 2 AI clips; on-screen text at most 6 words. Prompt 2 must also return a verdict for every line.
+JSON structure and fields; cited fact IDs exist and are approved; fact and example lines cite a fact; every number in a fact line or on-screen text appears in a cited fact (digits or words, including lakh and crore); no "always / never / all / guaranteed / the only" beyond the facts; narration 75 to 140 words counted by code for a roughly 30 to 60 second video; 4 to 12 scenes, usually 4–6 for 30 seconds and 8–12 for 60 seconds; one illustration per scene; at most 2 AI clips; on-screen text at most 6 words. Prompt 2 must also return a verdict for every line.
 
 Not covered by code: whether "up to", "can" and "may" survive. Prompt 2 judges that.
 

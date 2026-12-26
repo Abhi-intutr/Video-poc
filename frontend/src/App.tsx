@@ -174,6 +174,7 @@ export default function App() {
             onPrepare={() => act('Preparing production', () => api.prepareProduction(job.id))}
             onHindi={() => act('Generating Hindi narration', () => api.generateHindi(job.id))}
             onImages={() => act('Generating real scene illustrations', () => api.generateImages(job.id))}
+            onIllustratedVideo={() => act('Making your video from the illustrations and voice', () => api.generateIllustratedVideo(job.id))}
             onOmniVoice={() => act('Generating 15-second ElevenLabs voice', () => api.generateOmniVoice(job.id))}
             onOmniVideo={() => act('Generating your 15-second video', () => api.generateOmniVideo(job.id))}
             onVoice={(language) => act(`Generating ${language} ElevenLabs voice`, () => api.generateVoice(job.id, language))}

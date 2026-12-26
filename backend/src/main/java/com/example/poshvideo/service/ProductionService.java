@@ -33,18 +33,21 @@ public class ProductionService {
     private final GeminiImageService images;
     private final ElevenLabsTtsService elevenLabs;
     private final GeminiOmniVideoService omniVideo;
+    private final IllustratedVideoRenderer illustratedVideo;
     private final ObjectMapper mapper;
 
     public ProductionService(GeminiClient gemini, GeminiProperties geminiProps,
                              GeminiImageService images,
                              ElevenLabsTtsService elevenLabs,
                              GeminiOmniVideoService omniVideo,
+                             IllustratedVideoRenderer illustratedVideo,
                              ObjectMapper mapper) {
         this.gemini = gemini;
         this.geminiProps = geminiProps;
         this.images = images;
         this.elevenLabs = elevenLabs;
         this.omniVideo = omniVideo;
+        this.illustratedVideo = illustratedVideo;
         this.mapper = mapper;
     }
 
@@ -60,7 +63,7 @@ public class ProductionService {
                     .filter(t -> t != null && !t.isBlank())
                     .reduce((a, b) -> a + " " + b)
                     .orElse("");
-            // At roughly 2.5 spoken words per second, 75–120 words produces a 30–48 second narration.
+            // At roughly 2.5 spoken words per second, 75–140 words produces a 30–56 second narration.
             // Keep a short scene floor without adding padding that could push the preview beyond 60 seconds.
             int duration = Math.max(4, (int) Math.ceil(wordCount(sceneNarration) / 2.5));
             totalSeconds += duration;
@@ -78,6 +81,8 @@ public class ProductionService {
         production.englishVoiceSpeaker = null;
         production.englishVoiceModel = null;
         production.englishAudioGeneratedAt = null;
+        production.englishVoiceCues = null;
+        clearIllustratedVideo(production);
         production.scenes = scenes;
         production.totalDurationSeconds = totalSeconds;
         production.preparedAt = Instant.now();
@@ -124,6 +129,7 @@ public class ProductionService {
                     scene.illustrationSvg(), scene.durationSeconds(), image.base64(), image.mimeType()));
         }
         job.production.scenes = generated;
+        clearIllustratedVideo(job.production);
         job.log("Generated " + generated.size() + " real scene illustrations with Gemini");
     }
 
@@ -138,6 +144,39 @@ public class ProductionService {
         job.production.omniVideoModel = video.model();
         job.production.omniVideoGeneratedAt = Instant.now();
         job.log("Generated a 15-second MP4 from the scene illustrations with Gemini Omni and the ElevenLabs voice");
+    }
+
+    /** True when the full English voice is saved together with the time at which each sentence is spoken. */
+    public boolean hasTimedEnglishVoice(Job job) {
+        return job.production != null && job.production.englishAudioBase64 != null
+                && job.production.englishVoiceCues != null && !job.production.englishVoiceCues.isEmpty();
+    }
+
+    /** Shows each illustration while its scene is spoken. Runs locally; needs the illustrations and the timed voice. */
+    public void generateIllustratedVideo(Job job) {
+        Script script = approvedScript(job);
+        if (!hasIllustrations(job) || !hasTimedEnglishVoice(job)) {
+            throw new BusinessRuleException("Generate the illustrations and the English voice before making the video.");
+        }
+        Production production = job.production;
+        double[] starts = SceneTimer.starts(production.englishVoiceCues, production.scenes);
+        List<IllustratedVideoRenderer.Slide> slides = new ArrayList<>();
+        for (int i = 0; i < starts.length; i++) {
+            Script.OnScreenText text = script.scenes().get(i).onScreenText();
+            slides.add(new IllustratedVideoRenderer.Slide(production.scenes.get(i).illustrationBase64(),
+                    text == null ? null : text.text(), starts[i]));
+        }
+        double seconds = voiceSeconds(production.englishAudioBase64);
+        production.illustratedVideoBase64 = illustratedVideo.render(slides, production.englishAudioBase64, seconds);
+        production.illustratedVideoMimeType = "video/mp4";
+        production.illustratedVideoGeneratedAt = Instant.now();
+        job.log(String.format(Locale.ROOT, "Made a %.0f-second MP4 from the illustrations and the English voice", seconds));
+    }
+
+    private static void clearIllustratedVideo(Production production) {
+        production.illustratedVideoBase64 = null;
+        production.illustratedVideoMimeType = null;
+        production.illustratedVideoGeneratedAt = null;
     }
 
     /** True when there is a saved Omni narration that fits in the clip. */
@@ -234,7 +273,15 @@ public class ProductionService {
         if (text == null || text.isBlank()) {
             throw new BusinessRuleException("Generate the Hindi narration before creating Hindi audio.");
         }
-        ElevenLabsTtsService.VoiceAudio audio = elevenLabs.synthesize(text, normalizedLanguage);
+        ElevenLabsTtsService.VoiceAudio audio;
+        if ("english".equals(normalizedLanguage)) {
+            ElevenLabsTtsService.TimedVoice voice = elevenLabs.synthesizeTimed(text, normalizedLanguage);
+            audio = voice.audio();
+            job.production.englishVoiceCues = voice.cues();
+            clearIllustratedVideo(job.production);
+        } else {
+            audio = elevenLabs.synthesize(text, normalizedLanguage);
+        }
         saveAudio(job.production, normalizedLanguage, audio.base64(), audio.mimeType(), audio.voiceId(), audio.model());
         job.log("ElevenLabs voice generated: " + normalizedLanguage + " (" + audio.voiceId() + ")");
     }

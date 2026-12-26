@@ -32,7 +32,7 @@ FAIRNESS
 
 STYLE
 - {{language_style}}. Short spoken sentences, one idea each, in active voice.
-- 75 to 120 words of narration in total, across 4 to 12 scenes. Choose the number of scenes for the pace: usually 4 to 6 scenes for a 30-second video and 8 to 12 scenes for a 60-second video. Do not add scenes just to reach the maximum.
+- 75 to 140 words of narration in total, across 4 to 12 scenes. Choose the number of scenes for the pace: usually 4 to 6 scenes for a 30-second video and 8 to 12 scenes for a 60-second video. Do not add scenes just to reach the maximum. When the facts support it, aim for about 130 words, which takes about 60 seconds to say.
 - Open with a question or situation that leads to the objective. Close with one action the facts support.
 - Explain a technical term the first time it appears, using only the fact sheet.
 - If the facts do not fit the word limit, cut whole points. Never cut a condition from a point you keep. List what you cut in "notes_for_reviewer".

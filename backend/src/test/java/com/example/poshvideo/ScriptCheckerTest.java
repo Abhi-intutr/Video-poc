@@ -78,7 +78,7 @@ class ScriptCheckerTest {
         for (int i = 1; i <= 4; i++) {
             scenes.add(TestData.scene(i, "code", null, TestData.link("A short line.")));
         }
-        assertFailed(TestData.script(scenes), "Narration is 75 to 120 words");
+        assertFailed(TestData.script(scenes), "Narration is 75 to 140 words");
     }
 
     @Test

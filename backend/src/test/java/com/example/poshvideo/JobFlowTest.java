@@ -106,16 +106,14 @@ class JobFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("producing"))
                 .andExpect(jsonPath("$.production.english_narration").isNotEmpty())
-                .andExpect(jsonPath("$.production.scenes.length()").value(5));
+                .andExpect(jsonPath("$.production.scenes.length()").value(6));
 
         mvc.perform(post("/api/jobs/{id}/production/hindi", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.production.hindi_narration").value("यह स्वीकृत हिंदी कथन है।"));
 
-        mvc.perform(post("/api/jobs/{id}/production/publish", id))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("published"))
-                .andExpect(jsonPath("$.production.publish_url").value("/api/jobs/" + id + "/production/package"));
+        // Cannot publish before the audio tracks and the real illustrations exist
+        mvc.perform(post("/api/jobs/{id}/production/publish", id)).andExpect(status().isConflict());
 
         // Changing a fact throws the script away
         List<com.example.poshvideo.model.Fact> edited = new ArrayList<>(TestData.approvedFacts());

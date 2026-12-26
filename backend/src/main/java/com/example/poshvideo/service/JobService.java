@@ -205,6 +205,22 @@ public class JobService {
         }
     }
 
+    public Job generateIllustratedVideo(String id) {
+        Job job = get(id);
+        synchronized (job) {
+            if (!production.hasIllustrations(job)) {
+                production.generateImages(job);
+                store.save(job); // Keep the paid-for illustrations even if a later step fails.
+            }
+            if (!production.hasTimedEnglishVoice(job)) {
+                production.generateVoice(job, "english");
+                store.save(job); // Keep the paid-for voice even if the video step fails.
+            }
+            production.generateIllustratedVideo(job);
+            return store.save(job);
+        }
+    }
+
     public Job generateOmniVoice(String id) {
         Job job = get(id);
         synchronized (job) {

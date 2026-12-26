@@ -50,7 +50,7 @@ public class VoiceMuxer {
         }
     }
 
-    private static String ffmpeg() {
+    static String ffmpeg() {
         return new DefaultFFMPEGLocator().getExecutablePath();
     }
 
