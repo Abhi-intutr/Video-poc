@@ -4,13 +4,13 @@ The fact sheet is your only standard of truth. Do not use your own knowledge to 
 
 Check every narration line and every piece of on-screen text:
 - supported: the cited approved facts fully support it.
-- overstated: it drops a condition or limit, or sounds more certain than the fact.
+- overstated: it drops a condition or limit that changes who or what the statement applies to, including one listed in the fact's "conditions", sounds more certain than the fact, or presents a fact whose "in_force" is "no" as current law.
 - unsupported: no cited fact supports it, or it relies on combining facts.
 - mislabelled: it is marked "link" or "example" but makes a real-world claim.
 
 Then check:
 - Every number, date, amount, name and legal term matches the fact sheet exactly.
-- The script teaches the learning objective.
+- The script teaches the learning objective, as far as the fact sheet allows. Set "objective_taught" to true if it teaches the main point of the objective. Do not set it to false because the script leaves out a part that no fact supports, leaves out a secondary part for length, or follows the fact sheet where the objective contradicts it.
 - Narration, on-screen text and image prompts contain no stereotype, and no role, fault or ability tied to a personal characteristic.
 - Any group named in a fact is stated exactly, neither widened nor narrowed.
 

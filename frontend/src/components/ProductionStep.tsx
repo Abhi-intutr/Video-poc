@@ -7,6 +7,7 @@ interface Props {
   onPrepare: () => void
   onHindi: () => void
   onImages: () => void
+  onIllustratedVideo: () => void
   onOmniVoice: () => void
   onOmniVideo: () => void
   onVoice: (language: 'english' | 'hindi') => void
@@ -14,7 +15,7 @@ interface Props {
   onDownload: () => void
 }
 
-export default function ProductionStep({ job, busy, onPrepare, onHindi, onImages, onOmniVoice, onOmniVideo, onVoice, onPublish, onDownload }: Props) {
+export default function ProductionStep({ job, busy, onPrepare, onHindi, onImages, onIllustratedVideo, onOmniVoice, onOmniVideo, onVoice, onPublish, onDownload }: Props) {
   const production = job.production
   const scenes = production?.scenes ?? []
   const [animating, setAnimating] = useState(false)
@@ -51,6 +52,7 @@ export default function ProductionStep({ job, busy, onPrepare, onHindi, onImages
   const activeScene: ProductionScene | undefined = scenes[sceneIndex]
   const isPublished = !!production.published_at
   const videoUrl = mediaUrl(production.omni_video_base64, production.omni_video_mime_type)
+  const illustratedVideoUrl = mediaUrl(production.illustrated_video_base64, production.illustrated_video_mime_type)
   const omniVoiceUrl = mediaUrl(production.omni_audio_base64, production.omni_audio_mime_type)
 
   return (
@@ -73,7 +75,21 @@ export default function ProductionStep({ job, busy, onPrepare, onHindi, onImages
       </section>
 
       <section className="card">
-        <div className="row-between"><h2>Your video</h2><span className="tag">15-second MP4</span></div>
+        <div className="row-between"><h2>Your video</h2><span className="tag">About 60 seconds</span></div>
+        {illustratedVideoUrl ? (
+          <video className="main-video" controls playsInline src={illustratedVideoUrl} />
+        ) : (
+          <p className="muted">Shows each illustration while its part of the script is spoken, with a slow zoom, soft fades and the on-screen text. No AI video model is used.</p>
+        )}
+        <div className="actions">
+          {illustratedVideoUrl && <a className="download-button" href={illustratedVideoUrl} download={`${job.id}-illustrated.mp4`}>Download MP4</a>}
+          <button className={illustratedVideoUrl ? '' : 'primary'} disabled={busy} onClick={onIllustratedVideo}>{illustratedVideoUrl ? 'Make the video again' : 'Make 60-second video'}</button>
+        </div>
+        <p className="hint">The video is as long as the English voice. Missing illustrations or voice are created first, which uses Google or ElevenLabs credits; making the video itself is free. New illustrations or a new voice remove the current video.</p>
+      </section>
+
+      <section className="card">
+        <div className="row-between"><h2>AI-animated video</h2><span className="tag">15-second MP4</span></div>
         {videoUrl ? (
           <video className="main-video" controls playsInline src={videoUrl} />
         ) : (
@@ -81,7 +97,7 @@ export default function ProductionStep({ job, busy, onPrepare, onHindi, onImages
         )}
         <div className="actions">
           {videoUrl && <a className="download-button" href={videoUrl} download={`${job.id}-15s.mp4`}>Download MP4</a>}
-          <button className={videoUrl ? '' : 'primary'} disabled={busy} onClick={onOmniVideo}>{videoUrl ? 'Regenerate video' : 'Generate video'}</button>
+          <button disabled={busy} onClick={onOmniVideo}>{videoUrl ? 'Regenerate video' : 'Generate video'}</button>
           <button disabled={busy} onClick={onOmniVoice}>{omniVoiceUrl ? 'Regenerate voice' : 'Generate voice only'}</button>
         </div>
         <p className="hint">The video animates the scene illustrations below. Each generation uses ElevenLabs or Google credits. Regenerating the voice removes the current video.</p>
@@ -139,7 +155,7 @@ export default function ProductionStep({ job, busy, onPrepare, onHindi, onImages
           <button onClick={() => { setSceneIndex(0); setAnimating((value) => !value) }}>
             {animating ? '■ Stop preview' : '▶ Play animation preview'}
           </button>
-          <span className="hint">Final MP4 rendering can be connected to a video renderer later.</span>
+          <span className="hint">A quick look at the scenes, without sound timing.</span>
         </div>
       </section>
 

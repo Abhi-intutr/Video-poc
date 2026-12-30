@@ -15,6 +15,12 @@ public class Production {
     public String englishVoiceSpeaker;
     public String englishVoiceModel;
     public Instant englishAudioGeneratedAt;
+    /** When each narrated sentence is spoken; null for a voice saved before timing was recorded. */
+    public List<VoiceCue> englishVoiceCues;
+    /** MP4 made from the illustrations and the English voice, without an AI video model. */
+    public String illustratedVideoBase64;
+    public String illustratedVideoMimeType;
+    public Instant illustratedVideoGeneratedAt;
     public List<SceneAsset> scenes;
     public int totalDurationSeconds;
     public String hindiNarration;

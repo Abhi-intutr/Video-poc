@@ -29,6 +29,9 @@ public class Job {
     public CheckReport checkReport;
     public Production production;
 
+    /** Steps of a one-button run, in order. Empty for jobs made step by step. */
+    public volatile List<RunStep> runSteps = List.of();
+
     public String error;
     public List<String> log = new ArrayList<>();
     public Instant createdAt = Instant.now();

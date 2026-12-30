@@ -106,16 +106,23 @@ class JobFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("producing"))
                 .andExpect(jsonPath("$.production.english_narration").isNotEmpty())
-                .andExpect(jsonPath("$.production.scenes.length()").value(5));
+                .andExpect(jsonPath("$.production.scenes.length()").value(6));
 
         mvc.perform(post("/api/jobs/{id}/production/hindi", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.production.hindi_narration").value("यह स्वीकृत हिंदी कथन है।"));
 
-        mvc.perform(post("/api/jobs/{id}/production/publish", id))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("published"))
-                .andExpect(jsonPath("$.production.publish_url").value("/api/jobs/" + id + "/production/package"));
+        // Cannot publish before the audio tracks and the real illustrations exist
+        mvc.perform(post("/api/jobs/{id}/production/publish", id)).andExpect(status().isConflict());
+
+        // Every step run by hand is in the audit, and the unfinished ones don't look like a video being made
+        mvc.perform(get("/api/videos/{id}", id))
+                .andExpect(jsonPath("$.steps[0].detail").value("7 of 7 facts approved by a person"))
+                .andExpect(jsonPath("$.steps[1].detail").value("Written in 2 attempts"))
+                .andExpect(jsonPath("$.steps[2].detail").value("Passed, approved by a person"))
+                .andExpect(jsonPath("$.steps[3].status").value("NOT_STARTED"))
+                .andExpect(jsonPath("$.steps[6].key").value("HINDI"))
+                .andExpect(jsonPath("$.steps[6].status").value("DONE"));
 
         // Changing a fact throws the script away
         List<com.example.poshvideo.model.Fact> edited = new ArrayList<>(TestData.approvedFacts());

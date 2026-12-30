@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { readFactSheet } from '../facts'
 import type { Fact, FactStatus, Job } from '../types'
 
 interface Props {
@@ -33,24 +34,7 @@ export default function FactsStep({ job, busy, onBuild, onSample, onSave, onWrit
     setUploadError(null)
     setUploadName(null)
     try {
-      const parsed: unknown = JSON.parse(await file.text())
-      const rawFacts = Array.isArray(parsed)
-        ? parsed
-        : isRecord(parsed) && Array.isArray(parsed.facts)
-          ? parsed.facts
-          : null
-      if (!rawFacts) {
-        throw new Error('The JSON must be an array of facts or an object with a "facts" array.')
-      }
-      if (rawFacts.length === 0) {
-        throw new Error('The JSON fact sheet is empty.')
-      }
-      const normalized = rawFacts.map((item, index) => normalizeFact(item, index))
-      const ids = normalized.map((fact) => fact.id).filter((id): id is string => !!id)
-      if (new Set(ids).size !== ids.length) {
-        throw new Error('Two uploaded facts share the same id. Give each fact a unique id.')
-      }
-      setFacts(normalized)
+      setFacts(await readFactSheet(file))
       setUploadName(file.name)
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : 'Could not read that JSON file.')
@@ -158,6 +142,9 @@ export default function FactsStep({ job, busy, onBuild, onSample, onSave, onWrit
                   <td className="id">{f.id ?? 'new'}</td>
                   <td>
                     <textarea rows={3} value={f.fact} maxLength={1000} onChange={(e) => update(i, { fact: e.target.value })} />
+                    {f.conditions && <p className="hint">Conditions: {f.conditions.join('; ')}</p>}
+                    {f.in_force === 'no' && <p className="hint badc">Not current law (history or a proposal)</p>}
+                    {f.in_force === 'unverified' && <p className="hint badc">Not verified as current law</p>}
                   </td>
                   <td className="src">
                     <input
@@ -200,7 +187,7 @@ export default function FactsStep({ job, busy, onBuild, onSample, onSave, onWrit
           <div className="actions">
             <button
               onClick={() =>
-                setFacts([...facts, { id: null, fact: '', source: { title: null, section: null, url: null }, status: 'draft' }])
+                setFacts([...facts, { id: null, fact: '', source: { title: null, section: null, url: null }, status: 'draft', conditions: null, in_force: null }])
               }
             >
               Add a fact
@@ -226,41 +213,6 @@ export default function FactsStep({ job, busy, onBuild, onSample, onSave, onWrit
       )}
     </>
   )
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function normalizeFact(value: unknown, index: number): Fact {
-  if (typeof value === 'string' && value.trim()) {
-    return { id: `F${index + 1}`, fact: value.trim(), source: null, status: 'draft' }
-  }
-  if (!isRecord(value)) {
-    throw new Error(`Fact ${index + 1} must be an object or a non-empty string.`)
-  }
-  const wording = typeof value.fact === 'string' ? value.fact.trim() : typeof value.text === 'string' ? value.text.trim() : ''
-  if (!wording) {
-    throw new Error(`Fact ${index + 1} needs a non-empty "fact" value.`)
-  }
-  const rawStatus = value.status
-  const status: FactStatus = rawStatus === 'approved' || rawStatus === 'rejected' ? rawStatus : 'draft'
-  const rawSource = value.source
-  const source = isRecord(rawSource)
-    ? {
-        title: typeof rawSource.title === 'string' ? rawSource.title : null,
-        section: typeof rawSource.section === 'string' ? rawSource.section : null,
-        url: typeof rawSource.url === 'string' ? rawSource.url : null,
-      }
-    : typeof rawSource === 'string'
-      ? { title: rawSource, section: null, url: null }
-      : null
-  return {
-    id: typeof value.id === 'string' && value.id.trim() ? value.id.trim() : `F${index + 1}`,
-    fact: wording,
-    source,
-    status,
-  }
 }
 
 function NoteList({ title, items }: { title: string; items: string[] }) {

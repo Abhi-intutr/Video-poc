@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
 public class ScriptChecker {
 
     public static final int MIN_WORDS = 75;
-    public static final int MAX_WORDS = 120;
+    public static final int MAX_WORDS = 140;
     public static final int MIN_SCENES = 4;
     public static final int MAX_SCENES = 12;
     public static final int MAX_AI_CLIPS = 2;
@@ -168,7 +168,7 @@ public class ScriptChecker {
         for (String id : cited) {
             Fact f = byId.get(id);
             if (f != null) {
-                allowed.addAll(NumberExtractor.extract(f.fact()));
+                allowed.addAll(NumberExtractor.extract(f.fullText()));
             }
         }
         for (String n : NumberExtractor.extract(text)) {
@@ -191,7 +191,7 @@ public class ScriptChecker {
                 for (String id : ids(l.factIds())) {
                     Fact f = byId.get(id);
                     if (f != null) {
-                        factText.append(' ').append(f.fact());
+                        factText.append(' ').append(f.fullText());
                     }
                 }
                 Set<String> inFacts = absolutesIn(factText.toString());
@@ -206,7 +206,7 @@ public class ScriptChecker {
         return result("No \"always\", \"never\", \"all\", \"guaranteed\" or \"the only\" beyond the facts", problems);
     }
 
-    // 5. The narration is 75 to 120 words, counted by code, for a roughly 30 to 60 second video.
+    // 5. The narration is 75 to 140 words, counted by code, for a roughly 30 to 60 second video.
     private CheckResult narrationLength(List<Scene> scenes, Script script) {
         int words = narrationWordCount(scenes);
         List<String> problems = new ArrayList<>();

@@ -21,8 +21,10 @@ public class GeminiImageService {
     private final GeminiProperties props;
     private final ObjectMapper mapper;
     private final RestClient rest;
+    private final UsageMeter meter;
 
-    public GeminiImageService(GeminiProperties props, ObjectMapper mapper) {
+    public GeminiImageService(GeminiProperties props, ObjectMapper mapper, UsageMeter meter) {
+        this.meter = meter;
         this.props = props;
         this.mapper = mapper;
         var factory = new JdkClientHttpRequestFactory(
@@ -57,6 +59,7 @@ public class GeminiImageService {
                 JsonNode inline = part.has("inlineData") ? part.path("inlineData") : part.path("inline_data");
                 String data = inline.path("data").asText("");
                 if (!data.isBlank()) {
+                    meter.image(response);
                     return new GeneratedImage(data, inline.path("mimeType").asText("image/png"));
                 }
             }

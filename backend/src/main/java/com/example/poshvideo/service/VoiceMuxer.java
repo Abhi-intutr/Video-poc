@@ -14,7 +14,10 @@ public class VoiceMuxer {
 
     /** Fails early when no ffmpeg binary is bundled for this operating system. */
     public void verifyAvailable() {
-        ffmpeg();
+        // The locator only logs an error when the binary is missing, and still returns a path.
+        if (!Files.isExecutable(Path.of(ffmpeg()))) {
+            throw new BusinessRuleException("No ffmpeg is bundled for this operating system, so no video can be made.");
+        }
     }
 
     /** Copies the picture untouched and pads the voice with silence to the end of the video. */
@@ -50,7 +53,7 @@ public class VoiceMuxer {
         }
     }
 
-    private static String ffmpeg() {
+    static String ffmpeg() {
         return new DefaultFFMPEGLocator().getExecutablePath();
     }
 

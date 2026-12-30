@@ -44,6 +44,17 @@ class ScriptCheckerTest {
     }
 
     @Test
+    void aNumberFromAFactsConditionsIsAllowed() {
+        List<Fact> split = new ArrayList<>(facts);
+        Fact f5 = facts.get(4);
+        split.set(4, new Fact(f5.id(), "A fine can apply.", f5.source(), f5.status(), List.of("up to ₹50,000"), "yes"));
+        String numbers = "Numbers match the cited facts";
+        assertFalse(failedNames(checker.check(TestData.goodScript(), split)).contains(numbers));
+        split.set(4, new Fact(f5.id(), "A fine can apply.", f5.source(), f5.status(), null, null));
+        assertTrue(failedNames(checker.check(TestData.goodScript(), split)).contains(numbers));
+    }
+
+    @Test
     void unapprovedFactIsCaught() {
         List<Fact> withDraft = new ArrayList<>(facts);
         withDraft.set(4, withDraft.get(4).withStatus("draft")); // F5
@@ -78,7 +89,7 @@ class ScriptCheckerTest {
         for (int i = 1; i <= 4; i++) {
             scenes.add(TestData.scene(i, "code", null, TestData.link("A short line.")));
         }
-        assertFailed(TestData.script(scenes), "Narration is 75 to 120 words");
+        assertFailed(TestData.script(scenes), "Narration is 75 to 140 words");
     }
 
     @Test

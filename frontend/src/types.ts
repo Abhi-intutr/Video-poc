@@ -14,6 +14,9 @@ export interface Fact {
   fact: string
   source: FactSource | null
   status: FactStatus
+  conditions: string[] | null
+  /** Whether it is current law; "no" is history or a proposal. Null when the sheet doesn't say. */
+  in_force: 'yes' | 'no' | 'unverified' | null
 }
 
 export interface Line {
@@ -99,6 +102,9 @@ export interface Production {
   english_voice_speaker: string | null
   english_voice_model: string | null
   english_audio_generated_at: string | null
+  illustrated_video_base64: string | null
+  illustrated_video_mime_type: string | null
+  illustrated_video_generated_at: string | null
   scenes: ProductionScene[] | null
   total_duration_seconds: number
   hindi_narration: string | null
@@ -152,6 +158,42 @@ export interface Job {
   created_at: string
   updated_at: string
   approved_at: string | null
+}
+
+export type StepKey = 'FACTS' | 'SCRIPT' | 'CHECK' | 'ILLUSTRATIONS' | 'VOICE' | 'VIDEO' | 'HINDI' | 'AI_CLIP'
+/** WAITING is queued in a background run; NOT_STARTED waits for a person to press its button. */
+export type StepStatus = 'NOT_STARTED' | 'WAITING' | 'RUNNING' | 'DONE' | 'FAILED'
+
+export interface RunStep {
+  key: StepKey
+  status: StepStatus
+  started_at: string | null
+  finished_at: string | null
+  detail: string | null
+  error: string | null
+  input_tokens: number
+  output_tokens: number
+  characters: number
+  cost_usd: number
+}
+
+/** A job without its media, as polled by the front page. */
+export interface Video {
+  id: string
+  learning_objective: string
+  topic_description: string
+  role: string
+  created_at: string
+  /** Empty for videos made before the audit was added. */
+  steps: RunStep[]
+  video_ready: boolean
+  video_generated_at: string | null
+  script: string | null
+  log: string[]
+}
+
+export interface CreateVideoInput extends CreateJobInput {
+  facts: Fact[]
 }
 
 export interface CreateJobInput {

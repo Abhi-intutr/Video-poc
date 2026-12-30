@@ -6,6 +6,8 @@ interface Props {
   busy: boolean
   onCreate: (input: CreateJobInput) => void
   onNew: () => void
+  /** One click from topic to MP4: with a new topic, or for the open job. */
+  onGenerate: (input?: CreateJobInput) => void
 }
 
 const SAMPLE: CreateJobInput = {
@@ -15,7 +17,7 @@ const SAMPLE: CreateJobInput = {
   role: 'employee',
 }
 
-export default function InputsStep({ job, busy, onCreate, onNew }: Props) {
+export default function InputsStep({ job, busy, onCreate, onNew, onGenerate }: Props) {
   const [form, setForm] = useState<CreateJobInput>({ topic_description: '', learning_objective: '', role: 'employee' })
 
   if (job) {
@@ -39,6 +41,9 @@ export default function InputsStep({ job, busy, onCreate, onNew }: Props) {
           </ul>
         </details>
         <div className="actions">
+          <button className="primary" disabled={busy} onClick={() => onGenerate()}>
+            Generate video
+          </button>
           <button onClick={onNew}>Start a new job</button>
         </div>
       </section>
@@ -81,13 +86,20 @@ export default function InputsStep({ job, busy, onCreate, onNew }: Props) {
         />
       </label>
       <div className="actions">
-        <button className="primary" disabled={busy || !valid} onClick={() => onCreate(form)}>
-          Create job
+        <button className="primary" disabled={busy || !valid} onClick={() => onGenerate(form)}>
+          Generate video
+        </button>
+        <button disabled={busy || !valid} onClick={() => onCreate(form)}>
+          Go step by step
         </button>
         <button disabled={busy} onClick={() => setForm(SAMPLE)}>
           Fill in the POSH Act sample
         </button>
       </div>
+      <p className="hint">
+        “Generate video” does everything in one go and uses Google and ElevenLabs credits. It approves the facts by itself, so
+        check the video before you share it. “Go step by step” lets you review the facts and the script first.
+      </p>
     </section>
   )
 }

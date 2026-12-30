@@ -120,7 +120,7 @@ public class JobService {
                     factId = "F" + next;
                     used.add(factId);
                 }
-                cleaned.add(new Fact(factId, f.fact().trim(), f.source(), f.status()));
+                cleaned.add(new Fact(factId, f.fact().trim(), f.source(), f.status(), f.conditions(), f.inForce()));
             }
             boolean changed = !cleaned.equals(job.factSheet);
             job.factSheet = cleaned;
@@ -152,6 +152,11 @@ public class JobService {
 
     /** Human approval unlocks the production workspace. Needs all code checks and Prompt 2 to have passed. */
     public Job approveScript(String id) {
+        return approveScript(id, "by a person");
+    }
+
+    /** @param how completes "Script approved ..." in the job's log. */
+    public Job approveScript(String id, String how) {
         Job job = get(id);
         synchronized (job) {
             if (job.script == null || job.checkReport == null || !job.checkReport.passed()) {
@@ -160,7 +165,7 @@ public class JobService {
             }
             job.approvedAt = Instant.now();
             production.prepare(job);
-            job.log("Script approved by a person. Production workspace is ready.");
+            job.log("Script approved " + how + ". Production workspace is ready.");
             return store.save(job);
         }
     }
@@ -201,6 +206,22 @@ public class JobService {
                 store.save(job); // Keep the paid-for voice even if the video step fails.
             }
             production.generateOmniVideo(job);
+            return store.save(job);
+        }
+    }
+
+    public Job generateIllustratedVideo(String id) {
+        Job job = get(id);
+        synchronized (job) {
+            if (!production.hasIllustrations(job)) {
+                production.generateImages(job);
+                store.save(job); // Keep the paid-for illustrations even if a later step fails.
+            }
+            if (!production.hasTimedEnglishVoice(job)) {
+                production.generateVoice(job, "english");
+                store.save(job); // Keep the paid-for voice even if the video step fails.
+            }
+            production.generateIllustratedVideo(job);
             return store.save(job);
         }
     }
