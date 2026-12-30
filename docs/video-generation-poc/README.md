@@ -68,7 +68,7 @@ cd frontend && pnpm install && pnpm dev
 
 4. Open `http://localhost:5173`, enter a topic, upload a JSON fact sheet and press **Generate video**. This spends provider credits.
 
-A larger example sheet is in [`fact-sheets/`](../../fact-sheets). Review facts before using them: 37 of its 149 facts are marked unverified.
+The larger fact sheet studied for this analysis is not in the repository. Review facts before using them: 37 of its 149 facts were marked unverified.
 
 ## Project layout
 
@@ -87,7 +87,6 @@ backend/
     prompts/                      Text sent to Gemini
   data/jobs/                      Saved jobs (not in Git)
 frontend/src/                     React pages
-fact-sheets/                      Example fact sheet
 research_notes/                   Vendor research, 26 December 2026
 docs/superpowers/                 Earlier design and plans
 ```
