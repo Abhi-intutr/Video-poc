@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function VideoCard({ video, busy, onRetry, onOpen }: Props) {
-  const [showAudit, setShowAudit] = useState(true)
+  const [showAudit, setShowAudit] = useState(false)
   const status = videoStatus(video)
   const current = nextStep(video)
 

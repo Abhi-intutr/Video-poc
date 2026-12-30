@@ -1,4 +1,4 @@
-import type { CreateJobInput, Fact, Job, Video } from './types'
+import type { CreateJobInput, CreateVideoInput, Fact, Job, Video } from './types'
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -21,6 +21,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const api = {
   listVideos: () => request<Video[]>('GET', '/videos'),
+  /** Creates a job from the form and its fact sheet, and starts its video. */
+  createVideo: (input: CreateVideoInput) => request<Video>('POST', '/videos', input),
   /** Starts, retries or remakes a video in the background. */
   generateVideo: (id: string) => request<Video>('POST', `/videos/${id}/generate`),
   /** The date makes the browser load a remade video instead of the cached one. */

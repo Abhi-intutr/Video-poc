@@ -1,6 +1,7 @@
 package com.example.poshvideo.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -30,6 +31,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -130,6 +132,26 @@ class VideoRunServiceTest {
         Job job = run(TestData.approvedFacts().stream().map(f -> f.withStatus("rejected")).toList());
         assertEquals(State.FAILED, step(job, Key.FACTS).status());
         verify(scripts, never()).write(any(), any());
+    }
+
+    @Test
+    void anUploadedFactSheetIsApprovedByTheButton() throws Exception {
+        List<Fact> facts = new ArrayList<>(TestData.approvedFacts().stream().map(f -> f.withStatus("draft")).toList());
+        facts.set(0, facts.get(0).withStatus("rejected"));
+        Job job = runs.start("topic", "objective", "employee", facts);
+        await(job);
+        assertEquals("6 facts approved from the uploaded fact sheet, 1 rejected fact left out", step(job, Key.FACTS).detail());
+        assertEquals(6, job.factSheet.stream().filter(Fact::isApproved).count());
+        assertEquals(State.DONE, step(job, Key.VIDEO).status());
+    }
+
+    @Test
+    void anUnusableFactSheetLeavesNoJobBehind() {
+        List<Fact> rejected = TestData.approvedFacts().stream().map(f -> f.withStatus("rejected")).toList();
+        List<Fact> sameId = List.of(TestData.approvedFacts().get(0), TestData.approvedFacts().get(0));
+        assertThrows(BusinessRuleException.class, () -> runs.start("t", "o", "r", rejected));
+        assertThrows(BusinessRuleException.class, () -> runs.start("t", "o", "r", sameId));
+        assertTrue(jobs.list().isEmpty());
     }
 
     private Job run(List<Fact> facts) throws Exception {

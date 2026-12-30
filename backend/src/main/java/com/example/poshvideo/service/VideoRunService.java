@@ -14,7 +14,9 @@ import com.example.poshvideo.store.JobStore;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.UnaryOperator;
@@ -67,6 +69,30 @@ public class VideoRunService {
     @PreDestroy
     void stop() {
         executor.shutdownNow();
+    }
+
+    /** Makes a video from a topic and an uploaded fact sheet. Pressing the button approves its facts. */
+    public Job start(String topicDescription, String learningObjective, String role, List<Fact> facts) {
+        Set<String> ids = new HashSet<>();
+        for (Fact fact : facts) {
+            if (fact.id() != null && !fact.id().isBlank() && !ids.add(fact.id())) {
+                throw new BusinessRuleException("Two facts share the id " + fact.id() + ".");
+            }
+        }
+        List<Fact> approved = facts.stream()
+                .map(f -> "rejected".equals(f.status()) ? f : f.withStatus("approved")).toList();
+        long count = approved.stream().filter(Fact::isApproved).count();
+        if (count == 0) {
+            throw new BusinessRuleException("The fact sheet has no usable facts. Every fact in it is marked rejected.");
+        }
+        checkSetup(); // Before the job exists, so a missing key leaves nothing behind.
+        long rejected = facts.size() - count;
+        Job job = jobs.create(topicDescription, learningObjective, role);
+        jobs.saveFacts(job.id, approved);
+        job.runSteps = List.of(RunStep.waiting(Key.FACTS).running()
+                .done(count + (count == 1 ? " fact" : " facts") + " approved from the uploaded fact sheet"
+                        + (rejected == 0 ? "" : ", " + rejected + " rejected " + (rejected == 1 ? "fact" : "facts") + " left out")));
+        return start(job.id);
     }
 
     /** Starts, retries or remakes the video. Finished steps are kept, and their cost stays in the audit. */

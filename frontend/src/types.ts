@@ -174,7 +174,7 @@ export interface RunStep {
   cost_usd: number
 }
 
-/** A job without its media, as polled by the History tab. */
+/** A job without its media, as polled by the front page. */
 export interface Video {
   id: string
   learning_objective: string
@@ -187,6 +187,10 @@ export interface Video {
   video_generated_at: string | null
   script: string | null
   log: string[]
+}
+
+export interface CreateVideoInput extends CreateJobInput {
+  facts: Fact[]
 }
 
 export interface CreateJobInput {

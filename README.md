@@ -23,11 +23,11 @@ Jobs are saved as JSON in `backend/data/jobs/`, so a restart loses nothing.
 
 ## One click: Generate video
 
-Fill in the topic and press **Generate video** (or press it on an open job). It runs as one background job, so the page can be closed: facts, script, check, illustrations, ElevenLabs voice, MP4. Missing API keys or a missing ffmpeg are reported before it starts. Videos are made one at a time; others wait in a queue. If a step fails, press **Retry**: finished steps, and pictures already drawn, are kept and not paid for twice.
+Fill in the topic on the front page, upload a JSON fact sheet (format below) and press **Generate video**. That approves every fact not marked `rejected`. It runs as one background job, so the page can be closed: facts, script, check, illustrations, ElevenLabs voice, MP4. Missing API keys or a missing ffmpeg are reported before it starts. Videos are made one at a time; others wait in a queue. If a step fails, press **Retry**: finished steps, and pictures already drawn, are kept and not paid for twice.
 
-**No person reviews the facts in this mode.** If none are approved yet, the run approves the drafts itself and says so in the audit. If some are already approved, it uses only those. The code checks and Prompt 2 must still pass.
+**Step by step** opens the screens for reviewing the facts and the script yourself, or for remaking single parts. **Generate video** there needs no fact sheet: if no facts are approved yet, the run drafts and approves them itself, with **no person reviewing them**, and says so in the audit. If some are already approved, it uses only those. The code checks and Prompt 2 must still pass.
 
-The **History** tab lists the videos. **Audit** shows each step (Facts, Script, Check, Illustrations, Voice, Video) with its status, time, usage, estimated cost and any error, plus the approved script and the activity log. Costs add up across retries, while times are for the latest attempt. The step-by-step buttons are recorded too: missing pictures or voice made by **Make 60-second video** count under their own step, and Hindi and the 15-second AI clip get their own rows. A click that is refused before anything is spent is not recorded. The audit is saved in the job's own file. Costs come from the `pricing` list prices in `application.yml`, not from your invoices. Steps finished before this was added show no time or cost.
+The front page also lists your videos. **Audit** shows each step (Facts, Script, Check, Illustrations, Voice, Video) with its status, time, usage, estimated cost and any error, plus the approved script and the activity log. Costs add up across retries, while times are for the latest attempt. The step-by-step buttons are recorded too: missing pictures or voice made by **Make 60-second video** count under their own step, and Hindi and the 15-second AI clip get their own rows. A click that is refused before anything is spent is not recorded. The audit is saved in the job's own file. Costs come from the `pricing` list prices in `application.yml`, not from your invoices. Steps finished before this was added show no time or cost.
 
 The job runs inside this backend and keeps its files on the local disk. It is not a Cloud Run job yet; see `docs/superpowers/plans/2026-12-26-intutr-pro-server-video-integration.md`.
 
@@ -92,7 +92,7 @@ Prompts are plain files in `backend/src/main/resources/prompts/`. Prompt 1 and P
 
 ## API
 
-`POST /api/videos/{id}/generate` (start, retry or remake; `id` is the job's) · `GET /api/videos` · `GET /api/videos/{id}` · `GET /api/videos/{id}/file`
+`POST /api/videos` (topic and fact sheet in, video started) · `POST /api/videos/{id}/generate` (start, retry or remake; `id` is the job's) · `GET /api/videos` · `GET /api/videos/{id}` · `GET /api/videos/{id}/file`
 
 `POST /api/jobs` · `GET /api/jobs` · `GET /api/jobs/{id}` · `POST /api/jobs/{id}/facts/build` · `POST /api/jobs/{id}/facts/sample` · `PUT /api/jobs/{id}/facts` · `POST /api/jobs/{id}/script` · `POST /api/jobs/{id}/check` · `POST /api/jobs/{id}/script/approve` · `POST /api/jobs/{id}/production/prepare` · `POST /api/jobs/{id}/production/hindi` · `POST /api/jobs/{id}/production/images` · `POST /api/jobs/{id}/production/omni-voice` · `POST /api/jobs/{id}/production/omni-video` · `POST /api/jobs/{id}/production/voice` · `POST /api/jobs/{id}/production/publish` · `GET /api/jobs/{id}/production/package`
 

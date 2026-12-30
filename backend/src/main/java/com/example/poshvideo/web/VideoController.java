@@ -1,11 +1,17 @@
 package com.example.poshvideo.web;
 
+import com.example.poshvideo.model.Fact;
 import com.example.poshvideo.model.Job;
 import com.example.poshvideo.model.Production;
 import com.example.poshvideo.model.RunStep;
 import com.example.poshvideo.service.BusinessRuleException;
 import com.example.poshvideo.service.JobService;
 import com.example.poshvideo.service.VideoRunService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -18,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,6 +33,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/videos")
 public class VideoController {
+
+    public record CreateVideoRequest(
+            @NotBlank @Size(max = 2000) String topicDescription,
+            @NotBlank @Size(max = 500) String learningObjective,
+            @NotBlank @Size(max = 100) String role,
+            @NotEmpty List<@NotNull @Valid Fact> facts) {
+    }
 
     public record VideoView(String id, String learningObjective, String topicDescription, String role, Instant createdAt,
                             List<RunStep> steps, boolean videoReady, Instant videoGeneratedAt, String script,
@@ -45,6 +59,13 @@ public class VideoController {
     public VideoController(VideoRunService runs, JobService jobs) {
         this.runs = runs;
         this.jobs = jobs;
+    }
+
+    /** Creates a job from the form and its fact sheet, and starts its video in the background. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public VideoView create(@Valid @RequestBody CreateVideoRequest req) {
+        return VideoView.of(runs.start(req.topicDescription(), req.learningObjective(), req.role(), req.facts()));
     }
 
     /** Starts, retries or remakes the video of an existing job in the background and returns at once. */

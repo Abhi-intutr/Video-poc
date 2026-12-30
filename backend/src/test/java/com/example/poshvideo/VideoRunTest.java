@@ -112,10 +112,29 @@ class VideoRunTest {
         assertEquals("ftyp", new String(mp4, 4, 4));
         assertEquals(1, json(mvc.perform(get("/api/videos")).andReturn().getResponse().getContentAsString()).size());
         assertTrue(Files.readString(dir.resolve("jobs").resolve(jobId + ".json")).contains("run_steps"));
+
+        // The form on the front page sends the topic and the fact sheet together.
+        ObjectNode form = JSON.createObjectNode().put("topic_description", "Topic")
+                .put("learning_objective", "Second").put("role", "employee");
+        form.putArray("facts");
+        mvc.perform(post("/api/videos").contentType(MediaType.APPLICATION_JSON).content(form.toString()))
+                .andExpect(status().isBadRequest());
+        for (var fact : TestData.approvedFacts()) {
+            form.withArray("facts").addObject().put("id", fact.id()).put("fact", fact.fact()).put("status", "draft");
+        }
+        String second = json(mvc.perform(post("/api/videos").contentType(MediaType.APPLICATION_JSON).content(form.toString()))
+                .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString()).path("id").asText();
+        JsonNode fromForm = await(second);
+        assertEquals("7 facts approved from the uploaded fact sheet", step(fromForm, "FACTS").path("detail").asText());
+        assertEquals("DONE", step(fromForm, "VIDEO").path("status").asText(), fromForm.path("steps").toString());
     }
 
     private JsonNode generate(String jobId) throws Exception {
         mvc.perform(post("/api/videos/{id}/generate", jobId)).andExpect(status().isAccepted());
+        return await(jobId);
+    }
+
+    private JsonNode await(String jobId) throws Exception {
         for (int i = 0; i < 600; i++) {
             JsonNode video = json(mvc.perform(get("/api/videos/{id}", jobId)).andReturn().getResponse().getContentAsString());
             String steps = video.path("steps").toString();
