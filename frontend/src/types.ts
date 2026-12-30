@@ -157,6 +157,38 @@ export interface Job {
   approved_at: string | null
 }
 
+export type StepKey = 'FACTS' | 'SCRIPT' | 'CHECK' | 'ILLUSTRATIONS' | 'VOICE' | 'VIDEO' | 'HINDI' | 'AI_CLIP'
+/** WAITING is queued in a background run; NOT_STARTED waits for a person to press its button. */
+export type StepStatus = 'NOT_STARTED' | 'WAITING' | 'RUNNING' | 'DONE' | 'FAILED'
+
+export interface RunStep {
+  key: StepKey
+  status: StepStatus
+  started_at: string | null
+  finished_at: string | null
+  detail: string | null
+  error: string | null
+  input_tokens: number
+  output_tokens: number
+  characters: number
+  cost_usd: number
+}
+
+/** A job without its media, as polled by the History tab. */
+export interface Video {
+  id: string
+  learning_objective: string
+  topic_description: string
+  role: string
+  created_at: string
+  /** Empty for videos made before the audit was added. */
+  steps: RunStep[]
+  video_ready: boolean
+  video_generated_at: string | null
+  script: string | null
+  log: string[]
+}
+
 export interface CreateJobInput {
   topic_description: string
   learning_objective: string

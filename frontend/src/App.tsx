@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
-import type { CreateJobInput, Fact, Job, JobStatus } from './types'
+import type { CreateJobInput, Fact, Job, JobStatus, Video } from './types'
 import InputsStep from './components/InputsStep'
 import FactsStep from './components/FactsStep'
 import ScriptStep from './components/ScriptStep'
 import CheckStep from './components/CheckStep'
 import ProductionStep from './components/ProductionStep'
+import HistoryStep from './components/HistoryStep'
+import { isActive } from './status'
 
-type Tab = 'inputs' | 'facts' | 'script' | 'check' | 'production'
+type Tab = 'inputs' | 'facts' | 'script' | 'check' | 'production' | 'history'
 
 const STATUS_LABEL: Record<JobStatus, string> = {
   draft: 'Draft',
@@ -25,6 +27,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('inputs')
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [videos, setVideos] = useState<Video[]>([])
 
   const refreshJobs = useCallback(async () => {
     try {
@@ -37,6 +40,59 @@ export default function App() {
   useEffect(() => {
     void refreshJobs()
   }, [refreshJobs])
+
+  const refreshVideos = useCallback(async () => {
+    try {
+      setVideos(await api.listVideos())
+    } catch {
+      /* the backend may be restarting; the next poll tries again */
+    }
+  }, [])
+
+  const polling = videos.some(isActive)
+  useEffect(() => {
+    void refreshVideos()
+    if (!polling) return
+    const timer = window.setInterval(() => void refreshVideos(), 2000)
+    return () => window.clearInterval(timer)
+  }, [refreshVideos, polling])
+
+  // The open job changes in the background, so load it again when its run ends.
+  const jobId = job?.id
+  const jobRunning = videos.some((v) => v.id === jobId && isActive(v))
+  useEffect(() => {
+    if (!jobId || jobRunning) return
+    api.getJob(jobId).then((j) => setJob((current) => (current?.id === j.id ? j : current)), () => {})
+  }, [jobId, jobRunning])
+
+  /** One click from topic to MP4: creates the job if a new topic is given, then follows it in the History tab. */
+  async function generateVideo(target: CreateJobInput | string) {
+    setBusy('Starting the video')
+    setError(null)
+    try {
+      const id = typeof target === 'string' ? target : (await api.createJob(target)).id
+      setJob(await api.getJob(id))
+      await api.generateVideo(id)
+      await refreshVideos()
+      setTab('history')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(null)
+      void refreshJobs()
+    }
+  }
+
+  async function openJob(id: string) {
+    setError(null)
+    try {
+      const found = await api.getJob(id)
+      setJob(found)
+      setTab(found.production ? 'production' : found.script ? 'script' : 'facts')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
 
   /** Runs one pipeline step: shows what is happening, stores the returned job, shows any error. */
   async function act(label: string, fn: () => Promise<Job>, goTo?: Tab) {
@@ -59,6 +115,7 @@ export default function App() {
     } finally {
       setBusy(null)
       void refreshJobs()
+      void refreshVideos() // The step is in the audit now.
     }
   }
 
@@ -76,6 +133,7 @@ export default function App() {
     { id: 'script', label: '3  Script', enabled: !!job },
     { id: 'check', label: '4  Check', enabled: !!job },
     { id: 'production', label: '5  Production', enabled: !!job && (job.status === 'producing' || job.status === 'published') },
+    { id: 'history', label: 'History', enabled: true },
   ]
 
   return (
@@ -118,6 +176,11 @@ export default function App() {
           <span className="spinner" /> {busy}… this can take up to a minute.
         </div>
       )}
+      {jobRunning && tab !== 'history' && (
+        <div className="banner busy" role="status">
+          <span className="spinner" /> This video is being generated. The History tab shows its progress.
+        </div>
+      )}
       {error && (
         <div className="banner error" role="alert">
           {error}
@@ -131,8 +194,9 @@ export default function App() {
         {tab === 'inputs' && (
           <InputsStep
             job={job}
-            busy={!!busy}
+            busy={!!busy || jobRunning}
             onCreate={(input: CreateJobInput) => act('Creating job', () => api.createJob(input), 'facts')}
+            onGenerate={(input) => void generateVideo(input ?? job!.id)}
             onNew={() => {
               setJob(null)
               setError(null)
@@ -142,7 +206,7 @@ export default function App() {
         {tab === 'facts' && job && (
           <FactsStep
             job={job}
-            busy={!!busy}
+            busy={!!busy || jobRunning}
             onBuild={(docs: string) => act('Building the fact sheet', () => api.buildFacts(job.id, docs))}
             onSample={() => act('Loading sample facts', () => api.loadSampleFacts(job.id))}
             onSave={(facts: Fact[]) => act('Saving facts', () => api.saveFacts(job.id, facts))}
@@ -152,7 +216,7 @@ export default function App() {
         {tab === 'script' && job && (
           <ScriptStep
             job={job}
-            busy={!!busy}
+            busy={!!busy || jobRunning}
             onWrite={() => act('Writing the script', () => api.writeScript(job.id, false))}
             onGoCheck={() => setTab('check')}
             onGoFacts={() => setTab('facts')}
@@ -161,7 +225,7 @@ export default function App() {
         {tab === 'check' && job && (
           <CheckStep
             job={job}
-            busy={!!busy}
+            busy={!!busy || jobRunning}
             onCheck={() => act('Checking the script', () => api.checkScript(job.id))}
             onRewrite={() => act('Rewriting with the check feedback', () => api.writeScript(job.id, true), 'script')}
             onApprove={() => act('Approving and preparing production', () => api.approveScript(job.id), 'production')}
@@ -170,7 +234,7 @@ export default function App() {
         {tab === 'production' && job && (
           <ProductionStep
             job={job}
-            busy={!!busy}
+            busy={!!busy || jobRunning}
             onPrepare={() => act('Preparing production', () => api.prepareProduction(job.id))}
             onHindi={() => act('Generating Hindi narration', () => api.generateHindi(job.id))}
             onImages={() => act('Generating real scene illustrations', () => api.generateImages(job.id))}
@@ -190,6 +254,9 @@ export default function App() {
               URL.revokeObjectURL(url)
             }}
           />
+        )}
+        {tab === 'history' && (
+          <HistoryStep videos={videos} currentId={job?.id} busy={!!busy} onRetry={(id) => void generateVideo(id)} onOpen={openJob} />
         )}
       </main>
     </div>

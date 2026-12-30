@@ -56,3 +56,14 @@ elevenlabs:
   model: ${ELEVENLABS_TTS_MODEL:eleven_v4}
   output-format: ${ELEVENLABS_OUTPUT_FORMAT:mp3_44100_128}
   read-timeout-seconds: 120
+
+# USD list prices, used only for the estimated costs in the audit list. Check them when a model changes.
+pricing:
+  # Gemini 3.8 Flash rates from 1 January 2027 (half this until then).
+  text-input-per-million: 1.50
+  text-output-per-million: 7.50
+  per-image: 0.039
+  video-input-per-million: 1.50
+  video-output-per-million: 12.00
+  video-tokens-per-second: 5792
+  voice-per-thousand-characters: 0.08

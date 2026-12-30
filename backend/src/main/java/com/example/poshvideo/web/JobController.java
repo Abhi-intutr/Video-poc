@@ -3,6 +3,7 @@ package com.example.poshvideo.web;
 import com.example.poshvideo.model.Fact;
 import com.example.poshvideo.model.Job;
 import com.example.poshvideo.service.JobService;
+import com.example.poshvideo.service.ManualStepService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -38,9 +39,11 @@ public class JobController {
     }
 
     private final JobService jobs;
+    private final ManualStepService steps;
 
-    public JobController(JobService jobs) {
+    public JobController(JobService jobs, ManualStepService steps) {
         this.jobs = jobs;
+        this.steps = steps;
     }
 
     @PostMapping
@@ -61,62 +64,62 @@ public class JobController {
 
     @PostMapping("/{id}/facts/build")
     public Job buildFacts(@PathVariable String id, @Valid @RequestBody(required = false) BuildFactsRequest req) {
-        return jobs.buildFacts(id, req == null ? null : req.sourceDocuments());
+        return steps.buildFacts(id, req == null ? null : req.sourceDocuments());
     }
 
     @PostMapping("/{id}/facts/sample")
     public Job loadSample(@PathVariable String id) {
-        return jobs.loadSampleFacts(id);
+        return steps.sampleFacts(id);
     }
 
     @PutMapping("/{id}/facts")
     public Job saveFacts(@PathVariable String id, @RequestBody List<@Valid Fact> facts) {
-        return jobs.saveFacts(id, facts);
+        return steps.saveFacts(id, facts);
     }
 
     @PostMapping("/{id}/script")
     public Job writeScript(@PathVariable String id, @RequestBody(required = false) WriteScriptRequest req) {
-        return jobs.writeScript(id, req != null && Boolean.TRUE.equals(req.useCheckFeedback()));
+        return steps.writeScript(id, req != null && Boolean.TRUE.equals(req.useCheckFeedback()));
     }
 
     @PostMapping("/{id}/check")
     public Job check(@PathVariable String id) {
-        return jobs.checkScript(id);
+        return steps.checkScript(id);
     }
 
     @PostMapping("/{id}/script/approve")
     public Job approve(@PathVariable String id) {
-        return jobs.approveScript(id);
+        return steps.approveScript(id);
     }
 
     @PostMapping("/{id}/production/prepare")
     public Job prepareProduction(@PathVariable String id) {
-        return jobs.prepareProduction(id);
+        return steps.prepare(id);
     }
 
     @PostMapping("/{id}/production/hindi")
     public Job generateHindi(@PathVariable String id) {
-        return jobs.generateHindi(id);
+        return steps.hindi(id);
     }
 
     @PostMapping("/{id}/production/images")
     public Job generateImages(@PathVariable String id) {
-        return jobs.generateImages(id);
+        return steps.images(id);
     }
 
     @PostMapping("/{id}/production/illustrated-video")
     public Job generateIllustratedVideo(@PathVariable String id) {
-        return jobs.generateIllustratedVideo(id);
+        return steps.illustratedVideo(id);
     }
 
     @PostMapping("/{id}/production/omni-video")
     public Job generateOmniVideo(@PathVariable String id) {
-        return jobs.generateOmniVideo(id);
+        return steps.omniVideo(id);
     }
 
     @PostMapping("/{id}/production/omni-voice")
     public Job generateOmniVoice(@PathVariable String id) {
-        return jobs.generateOmniVoice(id);
+        return steps.omniVoice(id);
     }
 
     @PostMapping("/{id}/production/publish")
@@ -126,7 +129,7 @@ public class JobController {
 
     @PostMapping("/{id}/production/voice")
     public Job generateVoice(@PathVariable String id, @Valid @RequestBody VoiceRequest req) {
-        return jobs.generateVoice(id, req.language());
+        return steps.voice(id, req.language());
     }
 
     @GetMapping("/{id}/production/package")

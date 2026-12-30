@@ -1,6 +1,7 @@
 package com.example.poshvideo.gemini;
 
 import com.example.poshvideo.config.GeminiProperties;
+import com.example.poshvideo.service.UsageMeter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -29,8 +30,10 @@ public class GeminiHttpClient implements GeminiClient {
     private final GeminiProperties props;
     private final ObjectMapper mapper;
     private final RestClient rest;
+    private final UsageMeter meter;
 
-    public GeminiHttpClient(GeminiProperties props, ObjectMapper mapper) {
+    public GeminiHttpClient(GeminiProperties props, ObjectMapper mapper, UsageMeter meter) {
+        this.meter = meter;
         this.props = props;
         this.mapper = mapper;
         var factory = new JdkClientHttpRequestFactory(
@@ -107,6 +110,7 @@ public class GeminiHttpClient implements GeminiClient {
         if (response == null) {
             throw new GeminiException("Gemini returned an empty response.");
         }
+        meter.text(response);
         JsonNode candidate = response.path("candidates").path(0);
         if (candidate.isMissingNode()) {
             String reason = response.path("promptFeedback").path("blockReason").asText("no candidates returned");

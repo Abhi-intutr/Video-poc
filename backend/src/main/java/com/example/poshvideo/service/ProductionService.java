@@ -120,15 +120,20 @@ public class ProductionService {
         if (job.production == null) {
             prepare(job);
         }
-        List<Production.SceneAsset> generated = new ArrayList<>();
-        for (Production.SceneAsset scene : job.production.scenes) {
+        boolean redoAll = hasIllustrations(job);
+        List<Production.SceneAsset> generated = new ArrayList<>(job.production.scenes);
+        for (int i = 0; i < generated.size(); i++) {
+            Production.SceneAsset scene = generated.get(i);
+            if (!redoAll && scene.illustrationBase64() != null) {
+                continue; // Already paid for in an attempt that failed on a later scene.
+            }
             String prompt = scene.imagePrompt() + " Create the visual without any text; it will be used as scene "
                     + scene.scene() + " in a short workplace learning video.";
             GeminiImageService.GeneratedImage image = images.generate(prompt);
-            generated.add(new Production.SceneAsset(scene.scene(), scene.narration(), scene.imagePrompt(),
+            generated.set(i, new Production.SceneAsset(scene.scene(), scene.narration(), scene.imagePrompt(),
                     scene.illustrationSvg(), scene.durationSeconds(), image.base64(), image.mimeType()));
+            job.production.scenes = new ArrayList<>(generated);
         }
-        job.production.scenes = generated;
         clearIllustratedVideo(job.production);
         job.log("Generated " + generated.size() + " real scene illustrations with Gemini");
     }
