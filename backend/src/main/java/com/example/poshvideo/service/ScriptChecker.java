@@ -168,7 +168,7 @@ public class ScriptChecker {
         for (String id : cited) {
             Fact f = byId.get(id);
             if (f != null) {
-                allowed.addAll(NumberExtractor.extract(f.fact()));
+                allowed.addAll(NumberExtractor.extract(f.fullText()));
             }
         }
         for (String n : NumberExtractor.extract(text)) {
@@ -191,7 +191,7 @@ public class ScriptChecker {
                 for (String id : ids(l.factIds())) {
                     Fact f = byId.get(id);
                     if (f != null) {
-                        factText.append(' ').append(f.fact());
+                        factText.append(' ').append(f.fullText());
                     }
                 }
                 Set<String> inFacts = absolutesIn(factText.toString());

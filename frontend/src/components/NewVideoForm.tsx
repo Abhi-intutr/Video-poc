@@ -25,7 +25,10 @@ export default function NewVideoForm({ busy, onGenerate }: Props) {
     }
   }
 
-  const usable = sheet?.facts.filter((f) => f.status !== 'rejected').length ?? 0
+  const used = sheet?.facts.filter((f) => f.status !== 'rejected') ?? []
+  const usable = used.length
+  const notInForce = used.filter((f) => f.in_force === 'no').length
+  const unverified = used.filter((f) => f.in_force === 'unverified').length
   const rejected = (sheet?.facts.length ?? 0) - usable
   const valid = form.learning_objective.trim() && form.topic_description.trim() && form.role.trim() && usable > 0
 
@@ -83,6 +86,15 @@ export default function NewVideoForm({ busy, onGenerate }: Props) {
         <p className="hint" role="status">
           {sheet.name}: {usable} {usable === 1 ? 'fact' : 'facts'} will be used
           {rejected > 0 && `, ${rejected} marked rejected left out`}.
+        </p>
+      )}
+      {(notInForce > 0 || unverified > 0) && (
+        <p className="hint">
+          {[
+            notInForce > 0 && `${notInForce} not current law (used only as history or proposals)`,
+            unverified > 0 && `${unverified} not verified as current (check them before you publish)`,
+          ].filter(Boolean).join('; ')}
+          .
         </p>
       )}
       {fileError && <p className="hint badc" role="alert">{fileError}</p>}

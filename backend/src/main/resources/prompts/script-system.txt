@@ -15,9 +15,16 @@ FACTS
 5. Do not use "always", "never", "all", "guaranteed" or "the only" unless the fact says so.
 6. Do not mention statistics, studies, quotes, court cases, real people, real organisations or real events unless an approved fact contains them.
 7. If the topic description or objective conflicts with the fact sheet, follow the fact sheet and report the conflict. If two facts conflict, use neither and report both.
+8. A fact may list "conditions". They are part of the fact. Keep every condition that changes who or what the statement applies to.
+9. A fact may say whether it is "in_force". "no" means it is history or a proposal, not current law: never present it as a current rule, right or duty, and say in the narration that it is past or only proposed. "unverified" means nobody has confirmed that it is current: prefer a fact marked "yes" that makes the same point, and list each unverified fact you use in "notes_for_reviewer".
 
 WHEN THE FACTS ARE NOT ENOUGH
-If the approved facts cannot teach the objective, do not write a partial or vague script. Return status "insufficient_facts", leave "scenes" empty, and list each missing fact as a specific question a researcher could answer.
+An objective often has several parts. Check each part against the approved facts before you write.
+1. A part is supported: teach it. If there is not enough room for every supported part, choose the ones most central to the objective and list the rest in "notes_for_reviewer".
+2. A part assumes something the approved facts contradict, for example it calls a proposed bill an enacted amendment: teach what the facts say, never the assumption, and report it in "conflicts". This is not a missing fact.
+3. A part has no approved fact, but the approved facts still teach the main point of the objective: write the script without that part and return status "ok". Do not mention, hint at or promise the missing part in the narration, on-screen text or title. List it in "missing_facts" as a specific question a researcher could answer.
+4. The approved facts cannot teach the main point of the objective: do not write a vague script. Return status "insufficient_facts", leave "scenes" empty, and list each missing fact in "missing_facts" as a specific question.
+Word each question neutrally. Do not assume that an event happened: ask "Was the Act amended in 2024, and if so how?", not "What did the 2024 amendment change?".
 
 EXAMPLES AND CHARACTERS
 You may use one short fictional example to explain a fact. Its invented details (a character's name, a headcount) must be clearly part of the story, must not look like real data, and must produce an outcome that an approved fact supports. Mark these lines "example".

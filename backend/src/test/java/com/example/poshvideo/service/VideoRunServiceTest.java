@@ -25,6 +25,7 @@ import com.example.poshvideo.model.Production;
 import com.example.poshvideo.model.RunStep;
 import com.example.poshvideo.model.RunStep.Key;
 import com.example.poshvideo.model.RunStep.State;
+import com.example.poshvideo.model.Script;
 import com.example.poshvideo.store.JobStore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -152,6 +153,22 @@ class VideoRunServiceTest {
         assertThrows(BusinessRuleException.class, () -> runs.start("t", "o", "r", rejected));
         assertThrows(BusinessRuleException.class, () -> runs.start("t", "o", "r", sameId));
         assertTrue(jobs.list().isEmpty());
+    }
+
+    @Test
+    void theAuditSaysWhatTheScriptLeftOut() {
+        Script full = TestData.goodScript();
+        Job job = jobs.create("topic", "objective", "employee");
+        job.status = JobStatus.SCRIPT_REVIEW;
+        job.scriptAttempts = 1;
+        job.checkReport = report(true);
+        job.script = full;
+        assertEquals("Written in 1 attempt", VideoRunService.scriptResult(job));
+
+        job.script = new Script(full.status(), full.title(), full.scenes(), full.wordCount(), full.factsUsed(),
+                full.factsNotUsed(), List.of("Was the Act amended in 2024?"), full.conflicts(), full.notesForReviewer());
+        assertEquals("Written in 1 attempt. Left out because the fact sheet doesn't cover it: Was the Act amended in 2024?",
+                VideoRunService.scriptResult(job));
     }
 
     private Job run(List<Fact> facts) throws Exception {

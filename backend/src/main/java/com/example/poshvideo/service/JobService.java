@@ -120,7 +120,7 @@ public class JobService {
                     factId = "F" + next;
                     used.add(factId);
                 }
-                cleaned.add(new Fact(factId, f.fact().trim(), f.source(), f.status()));
+                cleaned.add(new Fact(factId, f.fact().trim(), f.source(), f.status(), f.conditions(), f.inForce()));
             }
             boolean changed = !cleaned.equals(job.factSheet);
             job.factSheet = cleaned;

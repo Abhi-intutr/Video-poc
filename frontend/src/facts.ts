@@ -24,7 +24,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function normalizeFact(value: unknown, index: number): Fact {
   if (typeof value === 'string' && value.trim()) {
-    return { id: `F${index + 1}`, fact: value.trim(), source: null, status: 'draft' }
+    return { id: `F${index + 1}`, fact: value.trim(), source: null, status: 'draft', conditions: null, in_force: null }
   }
   if (!isRecord(value)) {
     throw new Error(`Fact ${index + 1} must be an object or a non-empty string.`)
@@ -38,9 +38,9 @@ function normalizeFact(value: unknown, index: number): Fact {
   const rawSource = value.source
   const source = isRecord(rawSource)
     ? {
-        title: typeof rawSource.title === 'string' ? rawSource.title : null,
-        section: typeof rawSource.section === 'string' ? rawSource.section : null,
-        url: typeof rawSource.url === 'string' ? rawSource.url : null,
+        title: text(rawSource.title) ?? text(rawSource.document_title) ?? text(rawSource.act),
+        section: text(rawSource.section) ?? text(value.section),
+        url: text(rawSource.url),
       }
     : typeof rawSource === 'string'
       ? { title: rawSource, section: null, url: null }
@@ -50,5 +50,23 @@ function normalizeFact(value: unknown, index: number): Fact {
     fact: wording,
     source,
     status,
+    conditions: readConditions(value.conditions),
+    in_force: readInForce(value.in_force),
   }
+}
+
+const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null)
+
+function readConditions(value: unknown): string[] | null {
+  const found = (Array.isArray(value) ? value : [value]).map(text).filter((c) => c !== null)
+  return found.length > 0 ? found : null
+}
+
+/** A value we don't recognise counts as unverified, so it is never taken for current law. */
+function readInForce(value: unknown): Fact['in_force'] {
+  if (value === undefined || value === null || value === '') return null
+  const word = String(value).trim().toLowerCase()
+  if (word === 'yes' || word === 'true') return 'yes'
+  if (word === 'no' || word === 'false') return 'no'
+  return 'unverified'
 }

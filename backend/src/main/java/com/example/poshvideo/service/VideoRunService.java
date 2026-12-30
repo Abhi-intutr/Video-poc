@@ -233,7 +233,10 @@ public class VideoRunService {
         if (!job.checkReport.codePassed()) {
             throw rejected("The script still broke the rules after " + job.scriptAttempts + " attempts.", job);
         }
-        return "Written in " + job.scriptAttempts + (job.scriptAttempts == 1 ? " attempt" : " attempts");
+        List<String> leftOut = job.script.missingFacts();
+        return "Written in " + job.scriptAttempts + (job.scriptAttempts == 1 ? " attempt" : " attempts")
+                + (leftOut == null || leftOut.isEmpty() ? ""
+                        : ". Left out because the fact sheet doesn't cover it: " + String.join("; ", leftOut));
     }
 
     private String check(Job job) {

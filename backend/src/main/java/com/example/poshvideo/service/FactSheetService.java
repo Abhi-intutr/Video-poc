@@ -81,7 +81,7 @@ public class FactSheetService {
             Fact.Source source = new Fact.Source(
                     textOrNull(src.path("title")), textOrNull(src.path("section")), textOrNull(src.path("url")));
             // IDs are assigned here so they are always F1, F2, ... whatever the model wrote.
-            facts.add(new Fact("F" + (facts.size() + 1), text, source, "draft"));
+            facts.add(new Fact("F" + (facts.size() + 1), text, source, "draft", null, null));
         }
         if (facts.isEmpty()) {
             throw new BusinessRuleException("The model returned no facts. Check the topic description and run it again.");

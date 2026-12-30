@@ -34,8 +34,8 @@ The job runs inside this backend and keeps its files on the local disk. It is no
 ## The flow in the UI, step by step
 
 1. **Inputs**: learning objective, description, role (default `employee`). "Fill in the POSH Act sample" prefills them.
-2. **Fact sheet**: Gemini drafts up to 40 facts with sources (Google Search, or only the text you paste). You can also upload a JSON fact sheet directly; this skips generation, has no 40-fact cap, loads the rows into the review table, and lets you edit/approve/reject them before saving. Every fact must have `fact`; `id`, `source` and `status` are optional. "Load Appendix B sample facts" loads the doc's seven facts instead of searching.
-3. **Script**: Prompt 1 sees only approved facts. If the code checks fail, the script goes back to Prompt 1 with the specific errors, at most twice. If the facts are not enough, you get `insufficient_facts` and a list of questions, and no script.
+2. **Fact sheet**: Gemini drafts up to 40 facts with sources (Google Search, or only the text you paste). You can also upload a JSON fact sheet directly; this skips generation, has no 40-fact cap, loads the rows into the review table, and lets you edit/approve/reject them before saving. Every fact must have `fact`; `id`, `source`, `status`, `conditions` and `in_force` (`yes`, `no` or `unverified`) are optional. The script must keep the conditions and must not present a fact marked `no` as current law. "Load Appendix B sample facts" loads the doc's seven facts instead of searching.
+3. **Script**: Prompt 1 sees only approved facts. If the code checks fail, the script goes back to Prompt 1 with the specific errors, at most twice. If the facts cover the main point of the objective but not every part, the script leaves the uncovered parts out and the audit lists them. If they do not cover the main point, you get `insufficient_facts` and a list of questions, and no script.
 4. **Check**: code checks first. Prompt 2 runs only if they pass, as a separate call. The pass decision is made in code from the line results, not from the model's own verdict. "Approve script" unlocks only when everything has passed.
 5. **Production**: approval creates an English narration track, a placeholder storyboard, and timed scenes for the animation preview. Click **Generate real illustrations with Gemini** to render one image per scene using the existing Gemini key. Generate Hindi with Gemini, generate English and Hindi MP3 tracks with the configured ElevenLabs voice, or use the Gemini Omni card to create a separate short English ElevenLabs track and a synchronized 15-second MP4 before publishing and downloading the local production package.
 
@@ -88,7 +88,7 @@ Not covered by code: whether "up to", "can" and "may" survive. Prompt 2 judges t
 | `pipeline.max-script-retries` | 2 | |
 | `pricing.*` | list prices, Dec 2026 | change them together with the models |
 
-Prompts are plain files in `backend/src/main/resources/prompts/`. Prompt 1 and Prompt 2 are Appendix A word for word. The fact-sheet prompt (`facts-*.txt`) is new, because the doc lists it as still to design.
+Prompts are plain files in `backend/src/main/resources/prompts/`. Prompt 1 and Prompt 2 are Appendix A, except for how they handle objectives the facts only partly cover. The fact-sheet prompt (`facts-*.txt`) is new, because the doc lists it as still to design.
 
 ## API
 

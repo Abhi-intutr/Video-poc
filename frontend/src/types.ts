@@ -14,6 +14,9 @@ export interface Fact {
   fact: string
   source: FactSource | null
   status: FactStatus
+  conditions: string[] | null
+  /** Whether it is current law; "no" is history or a proposal. Null when the sheet doesn't say. */
+  in_force: 'yes' | 'no' | 'unverified' | null
 }
 
 export interface Line {

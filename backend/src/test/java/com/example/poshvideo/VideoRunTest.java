@@ -42,6 +42,7 @@ class VideoRunTest {
     private static final AtomicInteger PICTURES = new AtomicInteger();
     private static volatile boolean pictureDown = true;
     private static volatile boolean voiceDown = true;
+    private static volatile String scriptPrompt = "";
     private static Path dir;
     private static HttpServer server;
 
@@ -120,11 +121,17 @@ class VideoRunTest {
         mvc.perform(post("/api/videos").contentType(MediaType.APPLICATION_JSON).content(form.toString()))
                 .andExpect(status().isBadRequest());
         for (var fact : TestData.approvedFacts()) {
-            form.withArray("facts").addObject().put("id", fact.id()).put("fact", fact.fact()).put("status", "draft");
+            form.withArray("facts").addObject().put("id", fact.id()).put("fact", fact.fact()).put("status", "draft")
+                    .put("in_force", "unverified").putArray("conditions").add("only with written consent");
         }
         String second = json(mvc.perform(post("/api/videos").contentType(MediaType.APPLICATION_JSON).content(form.toString()))
                 .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString()).path("id").asText();
         JsonNode fromForm = await(second);
+        JsonNode saved = json(mvc.perform(get("/api/jobs/{id}", second)).andReturn().getResponse().getContentAsString())
+                .path("fact_sheet").path(0);
+        assertEquals("unverified", saved.path("in_force").asText());
+        assertEquals("only with written consent", saved.path("conditions").path(0).asText());
+        assertTrue(scriptPrompt.contains("only with written consent") && scriptPrompt.contains("\"in_force\""), scriptPrompt);
         assertEquals("7 facts approved from the uploaded fact sheet", step(fromForm, "FACTS").path("detail").asText());
         assertEquals("DONE", step(fromForm, "VIDEO").path("status").asText(), fromForm.path("steps").toString());
     }
@@ -198,6 +205,9 @@ class VideoRunTest {
             part.putObject("inlineData").put("mimeType", "image/png")
                     .put("data", Base64.getEncoder().encodeToString(png.toByteArray()));
         } else {
+            if (model.equals("script")) {
+                scriptPrompt = user;
+            }
             part.put("text", GEMINI.generate(new GeminiRequest(model, model, "", user, true, false)).text());
         }
         root.putObject("usageMetadata").put("promptTokenCount", 1000).put("candidatesTokenCount", 150)

@@ -142,6 +142,9 @@ export default function FactsStep({ job, busy, onBuild, onSample, onSave, onWrit
                   <td className="id">{f.id ?? 'new'}</td>
                   <td>
                     <textarea rows={3} value={f.fact} maxLength={1000} onChange={(e) => update(i, { fact: e.target.value })} />
+                    {f.conditions && <p className="hint">Conditions: {f.conditions.join('; ')}</p>}
+                    {f.in_force === 'no' && <p className="hint badc">Not current law (history or a proposal)</p>}
+                    {f.in_force === 'unverified' && <p className="hint badc">Not verified as current law</p>}
                   </td>
                   <td className="src">
                     <input
@@ -184,7 +187,7 @@ export default function FactsStep({ job, busy, onBuild, onSample, onSave, onWrit
           <div className="actions">
             <button
               onClick={() =>
-                setFacts([...facts, { id: null, fact: '', source: { title: null, section: null, url: null }, status: 'draft' }])
+                setFacts([...facts, { id: null, fact: '', source: { title: null, section: null, url: null }, status: 'draft', conditions: null, in_force: null }])
               }
             >
               Add a fact
